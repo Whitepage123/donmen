@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>冻门</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#fff; --ink:#14161a; --ink2:#4d5560; --ink3:#8d95a1; --ink4:#b6bcc6;
+    --line:#e7eaee; --line2:#f0f2f5;
+    --o:#d9603a; --o2:#fdf1ec; --o3:#f6d5c7;
+    --g:#2b8465; --g2:#edf7f2; --g3:#c9e6da;
+    --r:#bd3a2c; --r2:#fdeeec;
+    --b:#3767b3; --b2:#eef3fb; --b3:#cfdff5;
+    --a:#a2701a; --a2:#fdf6e6; --a3:#f0e0b8;
+    --p:#6f52ad; --p2:#f3effc;
+    --tabh:60px;
+    --sh:0 1px 2px rgba(16,24,40,.04),0 6px 18px -10px rgba(16,24,40,.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;letter-spacing:-.01em;}
+  #app{max-width:460px;margin:0 auto;min-height:100vh;position:relative;}
+  header{position:sticky;top:0;z-index:30;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background:linear-gradient(180deg,rgba(244,245,247,.98) 60%,rgba(244,245,247,0));
+    display:flex;align-items:flex-end;gap:10px;}
+  header .ht{flex:1;min-width:0;}
+  header h1{font-size:23px;font-weight:800;margin:0;letter-spacing:-.6px;line-height:1.2;}
+  header .hs{font-size:12px;color:var(--ink3);margin-top:2px;font-weight:500;}
+  .hbtn{border:1px solid var(--line);background:#fff;color:var(--ink2);font-size:12.5px;font-weight:700;
+    padding:8px 13px;border-radius:11px;cursor:pointer;box-shadow:var(--sh);}
+  .hbtn:active{background:#eef1f4;}
+  .hbtn.done{background:var(--o);border-color:var(--o);color:#fff;}
+  main{padding:2px 14px calc(var(--tabh) + 24px);}
+  .screen{display:none;}
+  .screen.on{display:block;animation:in .2s ease;}
+  @keyframes in{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;
+    margin-bottom:10px;box-shadow:var(--sh);}
+  .hero{border-radius:18px;padding:17px 18px;margin-bottom:11px;box-shadow:var(--sh);
+    background:linear-gradient(150deg,#fff 30%,#fdf1ec 100%);border:1px solid var(--o3);}
+  .hero .lab{font-size:12px;font-weight:700;color:var(--a);letter-spacing:.02em;}
+  .hero .main{font-size:21px;font-weight:800;letter-spacing:-.6px;line-height:1.28;margin:6px 0 6px;}
+  .hero .sub{font-size:13px;color:var(--ink2);line-height:1.6;}
+  .k{font-size:12px;color:var(--ink3);font-weight:600;}
+  .v{font-size:20px;font-weight:800;letter-spacing:-.5px;line-height:1.2;font-variant-numeric:tabular-nums;}
+  .sec{font-size:12px;font-weight:750;color:var(--ink3);letter-spacing:.07em;margin:20px 3px 8px;}
+  .row{display:flex;align-items:center;gap:9px;}
+  .row.between{justify-content:space-between;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;box-shadow:var(--sh);}
+  .stat .v{font-size:19px;}
+  .tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;letter-spacing:.01em;}
+  .t-g{background:var(--g2);color:var(--g);} .t-r{background:var(--r2);color:var(--r);}
+  .t-o{background:var(--o2);color:var(--o);} .t-b{background:var(--b2);color:var(--b);}
+  .t-a{background:var(--a2);color:var(--a);} .t-n{background:var(--line2);color:var(--ink2);}
+  button{font-family:inherit;-webkit-appearance:none;appearance:none;}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink2);font-size:13.5px;font-weight:650;
+    padding:10px 15px;border-radius:12px;cursor:pointer;box-shadow:var(--sh);}
+  .btn:active{background:#eef1f4;transform:scale(.985);}
+  .btn.primary{background:var(--o);border-color:var(--o);color:#fff;}
+  .btn.primary:active{background:#c4522f;}
+  .btn.wide{width:100%;display:block;text-align:center;padding:14px;}
+  .seg{display:flex;gap:6px;flex-wrap:wrap;}
+  .sb{font-size:13px;font-weight:650;padding:9px 13px;border-radius:11px;border:1px solid var(--line);
+    background:#fff;color:var(--ink2);cursor:pointer;}
+  .sb.on{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .sb:active{transform:scale(.97);}
+  .stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:11px;
+    overflow:hidden;background:#fff;}
+  .stepper button{width:40px;height:38px;border:none;background:#fff;font-size:18px;font-weight:700;
+    color:var(--ink2);cursor:pointer;line-height:1;}
+  .stepper button:active{background:#eef1f4;}
+  .stepper .val{min-width:70px;text-align:center;font-size:15px;font-weight:750;
+    font-variant-numeric:tabular-nums;border-left:1px solid var(--line);border-right:1px solid var(--line);
+    padding:8px 0;}
+  /* week strip */
+  .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:11px;}
+  .wd{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 0 7px;text-align:center;
+    cursor:pointer;box-shadow:var(--sh);}
+  .wd .dw{font-size:10.5px;color:var(--ink3);font-weight:700;}
+  .wd .dn{font-size:14px;font-weight:800;margin-top:1px;font-variant-numeric:tabular-nums;}
+  .wd .dot{height:4px;border-radius:2px;margin:4px 8px 0;background:transparent;}
+  .wd.has .dot{background:var(--o3);}
+  .wd.done .dot{background:var(--g);}
+  .wd.on{background:var(--ink);border-color:var(--ink);}
+  .wd.on .dw,.wd.on .dn{color:#fff;}
+  .wd.on .dot{background:#fff;}
+  /* checkin */
+  .cks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .ck{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;
+    cursor:pointer;box-shadow:var(--sh);transition:transform .12s,background .12s;}
+  .ck .cl{font-size:12px;color:var(--ink3);font-weight:700;}
+  .ck .ci{font-size:19px;font-weight:800;color:var(--ink4);margin-top:3px;line-height:1;}
+  .ck.s1{background:var(--g2);border-color:var(--g3);}
+  .ck.s1 .cl{color:var(--g);} .ck.s1 .ci{color:var(--g);}
+  .ck.s2{background:#f2f3f6;border-color:#e2e5ea;}
+  .ck.s2 .cl{color:var(--ink2);} .ck.s2 .ci{color:var(--ink2);}
+  .ck.s3{background:var(--a2);border-color:var(--a3);}
+  .ck.s3 .cl{color:var(--a);} .ck.s3 .ci{color:var(--a);}
+  .ck.s4{background:var(--o2);border-color:var(--o3);}
+  .ck.s4 .cl{color:var(--o);} .ck.s4 .ci{color:var(--o);}
+  .ck.s5{background:#efeff3;border-color:#dcdce4;}
+  .ck.s5 .cl{color:#6b6b7b;} .ck.s5 .ci{color:#6b6b7b;}
+  .ck:active{transform:scale(.95);}
+  .ck .cst{font-size:9.5px;color:var(--ink4);margin-top:3px;line-height:1.2;letter-spacing:.2px;}
+  .ck.s1 .cst{color:var(--g);} .ck.s2 .cst{color:var(--a);} .ck.s3 .cst{color:var(--r);}
+  .ck.s4 .cst{color:var(--o);} .ck.s5 .cst{color:#6b6b7b;}
+  .ckhint{font-size:11px;color:var(--ink3);text-align:center;margin-top:5px;line-height:1.5;}
+  .ck.pop{animation:pop .3s cubic-bezier(.2,1.6,.4,1);}
+  @keyframes pop{0%{transform:scale(1);}45%{transform:scale(1.08);}100%{transform:scale(1);}}
+  /* 今天三餐 */
+  .mlist{}
+  .mrow{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid var(--line2);cursor:pointer;}
+  .mrow:last-child{border-bottom:none;}
+  .mrow:active{opacity:.6;}
+  .mname{flex:0 0 34px;font-size:11.5px;font-weight:750;color:var(--ink3);letter-spacing:.4px;}
+  .mdish{flex:1;font-size:14px;font-weight:750;line-height:1.4;min-width:0;}
+  .mgo{flex:0 0 12px;color:var(--ink4);font-size:16px;text-align:right;}
+  /* 餐照 */
+  .ps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+  .ps .pg{position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#fff;
+    border:1px dashed #d9dde3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:var(--ink4);cursor:pointer;transition:transform .12s;}
+  .ps .pg:active{transform:scale(.96);}
+  .ps .pg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+  .ps .pg .tg{position:absolute;left:5px;bottom:5px;background:rgba(0,0,0,.45);color:#fff;font-size:9.5px;
+    font-weight:700;padding:1px 5px;border-radius:6px;letter-spacing:.3px;z-index:2;}
+  .ps .pg .csym{font-size:16px;line-height:1;}
+  .ps .pg .ctip{font-size:9px;font-weight:700;letter-spacing:.2px;}
+  .ps .pg.on{border-style:solid;border-color:transparent;box-shadow:var(--sh);}
+  /* 相册 */
+  .alb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+  .alb .it{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#e9ecf0;cursor:pointer;}
+  .alb .it img{width:100%;height:100%;object-fit:cover;display:block;}
+  .alb .it .lb{position:absolute;left:0;right:0;bottom:0;padding:11px 6px 4px;font-size:9px;font-weight:700;
+    color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent);}
+  /* 大图 */
+  .vwr{position:fixed;inset:0;z-index:200;background:rgba(8,9,12,.96);display:none;
+    flex-direction:column;align-items:center;justify-content:center;padding:18px;}
+  .vwr.on{display:flex;}
+  .vwr img{max-width:100%;max-height:76vh;border-radius:14px;object-fit:contain;box-shadow:0 20px 60px -20px #000;}
+  .vwr .cap{color:#dfe3e9;font-size:12.5px;margin-top:14px;text-align:center;line-height:1.6;font-weight:600;}
+  .vwr .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:34px;height:34px;
+    border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:17px;line-height:1;}
+  .vwr .del{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+    border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#ffb4a8;
+    font-size:12.5px;font-weight:700;padding:9px 18px;border-radius:11px;}
+  /* calendar */
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .ch{font-size:10.5px;color:var(--ink3);text-align:center;font-weight:700;padding-bottom:3px;}
+  .cd{aspect-ratio:1;border-radius:9px;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;
+    background:var(--line2);position:relative;font-variant-numeric:tabular-nums;}
+  .cd.blank{background:transparent;cursor:default;}
+  .cd.eat{background:var(--o2);color:var(--o);}
+  .cd.allck{background:var(--g2);color:var(--g);}
+  .cd.made{background:var(--a2);color:var(--a);}
+  .cd.today{box-shadow:inset 0 0 0 2px var(--ink);}
+  .cd .pd{position:absolute;bottom:4px;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.5;}
+  .cd .pd.out{width:5px;height:5px;background:#c3c8d0;opacity:1;}
+  .cd.sel{box-shadow:inset 0 0 0 2px var(--o);}
+  /* fan */
+  .fan{display:grid;grid-template-columns:30px repeat(2,1fr);gap:5px;align-items:center;}
+  .fan .fh{font-size:10.5px;color:var(--ink3);font-weight:750;text-align:center;padding-bottom:2px;}
+  .fan .fl{font-size:10.5px;color:var(--ink3);font-weight:650;}
+  .fan .c{height:32px;border:1px dashed var(--line);border-radius:8px;background:#f8fafb;cursor:pointer;
+    display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--ink4);}
+  .fan .c.on{background:var(--g2);border:1px solid var(--g3);color:var(--g);}
+  .fan .c.on::after{content:"✓";}
+  .fan .c.part{background:var(--g2);border:1px dashed var(--g3);color:#a8cfc0;}
+  .fan .c.part::after{content:"·";}
+  /* people */
+  .person{display:flex;align-items:center;gap:11px;padding:12px;background:#fafbfc;border:1px solid var(--line);
+    border-radius:14px;margin-bottom:8px;cursor:pointer;}
+  .person:active{background:#f2f5f8;}
+  .av{flex:0 0 40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    font-size:13px;font-weight:800;color:#fff;}
+  .pi{flex:1;min-width:0;}
+  .pn{font-size:14.5px;font-weight:750;}
+  .pd2{font-size:11.5px;color:var(--ink3);margin-top:1px;}
+  .arw{color:var(--ink4);font-size:18px;font-weight:700;}
+  /* steps */
+  .step{display:flex;gap:11px;padding:13px 14px;background:#fff;border:1px solid var(--line);
+    border-radius:14px;margin-bottom:8px;cursor:pointer;box-shadow:var(--sh);}
+  .step .bx{flex:0 0 22px;height:22px;border:2px solid #cdd3dc;border-radius:8px;margin-top:1px;
+    display:grid;place-items:center;font-size:12px;color:#fff;transition:.15s;}
+  .step.dn .bx{background:var(--g);border-color:var(--g);}
+  .step.dn .bx::after{content:"✓";}
+  .step.dn .t{color:var(--ink3);text-decoration:line-through;}
+  .step .t{font-size:14.5px;font-weight:700;line-height:1.42;}
+  .step .m{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.55;}
+  .prog{height:6px;background:var(--line2);border-radius:3px;overflow:hidden;margin:9px 0 5px;}
+  .prog i{display:block;height:100%;background:var(--g);border-radius:3px;transition:width .3s;}
+  /* sheet */
+  .sheet{position:fixed;inset:0;background:rgba(16,20,26,.45);z-index:70;display:none;
+    align-items:flex-end;justify-content:center;}
+  .sheet.on{display:flex;}
+  .sheet .inner{background:#fff;width:100%;max-width:460px;border-radius:22px 22px 0 0;
+    padding:6px 16px calc(20px + env(safe-area-inset-bottom));max-height:84vh;overflow:auto;
+    animation:up .24s cubic-bezier(.2,.85,.2,1);}
+  @keyframes up{from{transform:translateY(100%);}to{transform:none;}}
+  .sh{display:flex;align-items:center;justify-content:space-between;padding:12px 0 8px;
+    border-bottom:1px solid var(--line);margin-bottom:8px;position:sticky;top:0;background:#fff;}
+  .sh b{font-size:15.5px;}
+  .sx{border:none;background:var(--line2);width:30px;height:30px;border-radius:50%;font-size:16px;
+    color:var(--ink2);cursor:pointer;line-height:1;}
+  .opt{display:flex;align-items:center;gap:10px;padding:14px 2px;border-bottom:1px solid var(--line);cursor:pointer;}
+  .opt:last-of-type{border-bottom:none;}
+  .opt .t{flex:1;font-size:14.5px;font-weight:650;}
+  .opt .d{font-size:11.5px;color:var(--ink3);font-weight:400;margin-top:2px;}
+  .opt .ckx{color:var(--o);font-weight:800;opacity:0;}
+  .opt.now .ckx{opacity:1;}
+  .opt.now .t{color:var(--o);}
+  /* tabbar */
+  .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(255,255,255,.96);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);
+    display:flex;padding-bottom:env(safe-area-inset-bottom);}
+  .tb{flex:1;border:none;background:none;padding:8px 0 9px;display:flex;flex-direction:column;
+    align-items:center;gap:3px;color:var(--ink3);font-size:10.5px;font-weight:700;cursor:pointer;}
+  .tb .ic{font-size:20px;line-height:1;}
+  .tb.on{color:var(--o);}
+  .note{font-size:11.5px;color:var(--ink3);line-height:1.6;margin-top:8px;}
+  textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:13px;
+    font-family:inherit;line-height:1.6;resize:vertical;min-height:54px;outline:none;background:#fff;color:var(--ink);}
+  textarea:focus{border-color:var(--ink3);}
+  input[type=text],input:not([type]),select{border:1px solid var(--line);border-radius:11px;padding:9px 11px;
+    font-size:13px;font-family:inherit;outline:none;background:#fff;color:var(--ink);min-width:0;}
+  input:focus,select:focus{border-color:var(--ink3);}
+  .warn{background:var(--r2);border:1px solid #f4d3cd;border-radius:13px;padding:12px 14px;
+    font-size:13px;line-height:1.65;color:var(--ink2);}
+  .warn b{color:var(--r);}
+  .ok{background:var(--g2);border:1px solid var(--g3);border-radius:13px;padding:12px 14px;
+    font-size:13px;line-height:1.65;color:var(--ink2);}
+  .ok b{color:var(--g);}
+  .inf{background:var(--b2);border:1px solid var(--b3);border-radius:13px;padding:12px 14px;
+    font-size:13px;line-height:1.65;color:var(--ink2);}
+  .inf b{color:var(--b);}
+  body.cook .step .t{font-size:17px;}
+  body.cook .step .m{font-size:13.5px;}
+  body.cook .hidecook{display:none;}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="ht"><h1 id="ttl">今天</h1><div class="hs" id="hsub"></div></div>
+  <button class="hbtn" id="gear">设置</button>
+</header>
+
+<main>
+<section class="screen on" id="v-today">
+  <div class="wk" id="wk"></div>
+  <div class="hero" id="hero"></div>
+  <div class="card mlist" id="meals" style="padding:4px 15px;"></div>
+  <div class="card" id="stock" style="display:none;"></div>
+  <div class="sec" style="margin-top:4px;">打卡 <span style="font-weight:400;color:var(--ink4);font-size:11px;">早餐不占盒，只记在不在家吃</span></div>
+  <div class="cks" id="cks"></div>
+  <div class="ckhint" id="ckhint" style="margin-top:8px;"></div>
+  <div class="sec" style="margin-top:16px;">这餐的样子 <span style="font-weight:400;color:var(--ink4);font-size:11px;">自动裁成 1:1、压到 200KB 内</span></div>
+  <div class="ps" id="ps"></div>
+  <div class="note" style="text-align:center;">点空框拍一张。照片只存这台手机，不上传。</div>
+  <div class="grid3" id="ckStats" style="margin-top:10px;"></div>
+  <div class="card" id="tip"></div>
+  <div class="card" id="breakCard"></div>
+</section>
+
+<section class="screen" id="v-plan">
+  <div class="card">
+    <div class="row between" style="margin-bottom:10px;">
+      <div class="k" style="font-weight:750;color:var(--ink2);" id="calTitle">—</div>
+      <div class="row" style="gap:14px;">
+        <button class="btn" id="calPrev" style="padding:5px 11px;">‹</button>
+        <button class="btn" id="calNext" style="padding:5px 11px;">›</button>
+      </div>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="note" style="display:flex;gap:12px;flex-wrap:wrap;">
+      <span><span class="tag t-g">绿</span> 全打卡</span>
+      <span><span class="tag t-o">橙</span> 吃了盒</span>
+      <span><span class="tag t-a">黄</span> 备餐日</span>
+      <span><span class="tag" style="background:#eef0f3;color:#6b6b7b;">灰</span> 在外吃</span>
+    </div>
+  </div>
+  <div class="card" id="dayDetail" style="display:none;"></div>
+  <div class="sec">饭否表 · 打勾＝这餐拿盒</div>
+  <div class="card">
+    <div class="row between" style="margin-bottom:9px;">
+      <span class="k">两周 · 午 / 晚</span>
+      <span class="tag t-o" id="fanSum">—</span>
+    </div>
+    <div id="fanMode" style="margin-bottom:10px;"></div>
+    <div class="fan" id="fan"></div>
+    <div class="note" id="fanNote"></div>
+  </div>
+  <div class="sec">容量</div>
+  <div class="grid3" id="planStats"></div>
+  <div class="card" id="frCard"></div>
+  <div class="sec">分量</div>
+  <div class="card" id="ptCard"></div>
+  <button class="btn wide" id="gotoSet" style="margin-bottom:12px;">编辑成员与参数</button>
+</section>
+
+<section class="screen" id="v-menu">
+  <div class="note" style="margin:2px 3px 10px;">点「换」选备选：只能同蛋白同工艺，不影响锅次和保质期。</div>
+  <div class="card" id="seasonCard"></div>
+  <div class="card" id="umamiCard"></div>
+  <div class="card" style="padding:2px 15px;" id="menuList"></div>
+  <div class="card" id="libCard" style="margin-top:12px;"></div>
+</section>
+
+<section class="screen" id="v-album">
+  <div class="grid3" id="albStats"></div>
+  <div class="sec" style="margin-top:14px;">记录</div>
+  <div id="albBody"></div>
+  <div class="note" style="margin-top:12px;line-height:1.7;">
+    照片按「每餐一张 1:1」存在这台手机的浏览器数据库里，不上传、不占相册。<br>
+    换手机或清除浏览器数据会丢——真舍不得的那几张，手动存进相册。
+  </div>
+</section>
+
+<section class="screen" id="v-cook">
+  <div class="card hidecook">
+    <div class="row between">
+      <div><div class="k">备餐进度</div><div class="v" id="cookPct">0%</div></div>
+      <button class="btn" id="cookMode">跟做模式</button>
+    </div>
+    <div class="prog"><i id="cookBar" style="width:0%"></i></div>
+    <div class="note" id="cookSum">—</div>
+  </div>
+  <div class="card" id="nextCard"></div>
+  <div class="card" id="planCard"></div>
+  <div class="card" id="invCard"></div>
+  <div id="cookBody"></div>
+  <div class="card warn hidecook" style="margin-top:4px;">
+    <div class="k" style="color:var(--r);font-weight:750;margin-bottom:5px;">崩了怎么办</div>
+    · 周六做到一半不想动 → 关火，炖菜<b>连锅进冷藏</b>（不是冷冻），已装的饭先冻<br>
+    · 周日炒到第 4 锅手臂酸 → 停火装盒，剩下生肉留冷冻不动，改「现炒 1 道 + 拿冷冻盒」<br>
+    <b>任何一个停下的节点，都不要求你补做。允许只完成 70%。</b>
+  </div>
+</section>
+
+<section class="screen" id="v-set">
+  <div class="sec" style="margin-top:6px;">成员（最多 6 人）</div>
+  <div class="card" style="padding:12px 13px 13px;">
+    <div id="peopleList"></div>
+    <button class="btn wide" id="addPerson" style="margin-top:4px;">+ 添加成员</button>
+    <div class="note">点名字改档案。改完分量、盒数、容量会立刻重算。</div>
+  </div>
+
+  <div class="sec">调味档</div>
+  <div class="card">
+    <div class="seg" id="toneSeg"></div>
+    <div class="note" id="toneNote"></div>
+  </div>
+
+  <div class="sec">备餐节奏</div>
+  <div class="card">
+    <div class="row between" style="padding:7px 0;">
+      <span style="font-size:13.5px;font-weight:650;">单次最多站</span>
+      <div class="row" style="gap:7px;"><div class="stepper">
+        <button data-st="cap" data-d="-0.5">−</button><div class="val" id="vCap">3.5</div><button data-st="cap" data-d="0.5">+</button>
+      </div><span class="k">时</span></div>
+    </div>
+    <div class="row between" style="padding:7px 0;">
+      <span style="font-size:13.5px;font-weight:650;">分几段做</span>
+      <div class="row" style="gap:7px;"><div class="stepper">
+        <button data-st="segs" data-d="-1">−</button><div class="val" id="vSegs">3</div><button data-st="segs" data-d="1">+</button>
+      </div><span class="k">段</span></div>
+    </div>
+    <div class="k" style="margin-top:10px;font-weight:700;">备菜日</div>
+    <div class="seg" id="prepSeg" style="margin-top:7px;"></div>
+    <div class="note">第 1 天 = 备菜日次日。周五备 → 周六是第 1 天。</div>
+  </div>
+
+  <div class="sec">冷冻区</div>
+  <div class="card">
+    <div class="row between" style="padding:7px 0;">
+      <span style="font-size:13.5px;font-weight:650;">容积</span>
+      <div class="row" style="gap:7px;"><div class="stepper">
+        <button data-st="frzL" data-d="-5">−</button><div class="val" id="vFrzL">175</div><button data-st="frzL" data-d="5">+</button>
+      </div><span class="k">升</span></div>
+    </div>
+    <div class="row between" style="padding:7px 0;">
+      <span style="font-size:13.5px;font-weight:650;">格数</span>
+      <div class="row" style="gap:7px;"><div class="stepper">
+        <button data-st="frzN" data-d="-1">−</button><div class="val" id="vFrzN">6</div><button data-st="frzN" data-d="1">+</button>
+      </div><span class="k">格</span></div>
+    </div>
+    <div class="k" style="margin-top:10px;font-weight:700;">前 N 天吃冷藏</div>
+    <div class="seg" id="coldSeg" style="margin-top:7px;"></div>
+    <div class="note">熟食冷藏 3 天是上限，2 天是安全区。</div>
+  </div>
+
+  <div class="sec">食材库</div>
+  <div class="card">
+    <div class="k">点一下就从库里去掉，下次不再生成</div>
+    <div id="libBox"></div>
+    <div class="row" style="margin-top:11px;gap:7px;align-items:center;">
+      <input id="libNew" placeholder="加一个食材" style="flex:1;">
+      <select id="libCat">
+        <option value="v">蔬菜</option>
+        <option value="p">蛋白</option>
+        <option value="s">主食</option>
+      </select>
+      <button class="btn" id="libAdd" style="padding:9px 14px;">加</button>
+    </div>
+    <div class="note">库里没有的，菜谱不会用；采购清单也只按库里的算。</div>
+  </div>
+
+  <div class="sec">厨房电器</div>
+  <div class="card">
+    <div class="k">有就勾，能预约的单独标一下</div>
+    <div id="applList" style="margin-top:6px;"></div>
+    <div class="note">能预约的电器，前一晚把料放进去就不用早起。不勾也不影响用，只是睡前提醒会少几条。</div>
+  </div>
+
+  <div class="sec">备份与换机</div>
+  <div class="card">
+    <div class="k">换手机前导出，新手机导入</div>
+    <button class="btn wide" id="expAll" style="margin-top:9px;">导出完整备份（含照片）</button>
+    <button class="btn wide" id="expSlim" style="margin-top:7px;">只导出数据（不含照片，很小）</button>
+    <button class="btn wide" id="impBtn" style="margin-top:7px;">从文件导入</button>
+    <input type="file" id="impFile" accept=".json,application/json" style="display:none;">
+    <div class="note">导入会覆盖当前全部数据：打卡、饭否表、成员、参数、照片。</div>
+  </div>
+
+  <button class="btn primary wide" id="setDone" style="margin-top:8px;">完成，回到今天</button>
+  <div class="note" style="text-align:center;margin-top:14px;">冻门 v1.0 · 2026-12-13 定版</div>
+</section>
+</main>
+
+<nav class="tabbar">
+  <button class="tb on" data-t="today"><span class="ic">◎</span>今天</button>
+  <button class="tb" data-t="plan"><span class="ic">▦</span>计划</button>
+  <button class="tb" data-t="album"><span class="ic">▣</span>记录</button>
+  <button class="tb" data-t="menu"><span class="ic">◈</span>菜单</button>
+  <button class="tb" data-t="cook"><span class="ic">▷</span>备餐</button>
+</nav>
+
+<input type="file" id="photoInput" accept="image/*" style="display:none;">
+<div class="vwr" id="vwr">
+  <button class="x" id="vwrX">×</button>
+  <img id="vwrImg" alt="">
+  <div class="cap" id="vwrCap"></div>
+  <button class="del" id="vwrDel">删掉这张</button>
+</div>
+</div>
+
+<div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
+
+<script>
+(function(){
+  var LS='dongmen_state_v1';
+  var WN=['一','二','三','四','五','六','日'];
+  var WD=['周日','周一','周二','周三','周四','周五','周六'];
+  var AV=['#d9603a','#3767b3','#6f52ad','#2b8465','#a2701a','#c0498a'];
+
+  var MENU=[
+    {o:['黑椒彩椒牛肉粒','青椒牛柳条','黑胡椒牛柳'],meat:'牛里脊',cat:'L'},
+    {o:['番茄牛肉末','番茄牛肉粒','香菇牛肉末'],meat:'牛里脊末',cat:'L'},
+    {o:['胡萝卜土豆炖牛腱','山药炖牛腱','番茄炖牛腱'],meat:'牛腱',cat:'L'},
+    {o:['醋溜藕丁牛肉片','莴笋炒牛肉片','西葫芦炒牛肉片'],meat:'牛肉片',cat:'L'},
+    {o:['洋葱猪里脊','莴笋炒猪里脊','西葫芦炒肉片'],meat:'猪里脊',cat:'L'},
+    {o:['香菇蒸肉饼','山药蒸肉饼','蒸肉丸（香菇）'],meat:'猪前腿末',cat:'L'},
+    {o:['番茄虾仁烩彩椒','虾仁炒蛋','清炒虾仁西葫芦'],meat:'虾仁',cat:'S'},
+    {o:['番茄龙利鱼','柠檬蒸龙利鱼','番茄巴沙鱼'],meat:'龙利鱼柳',cat:'S'},
+    {o:['清蒸鲈鱼（姜丝）','清蒸龙利鱼','姜丝蒸鳕鱼'],meat:'鲈鱼净肉',cat:'S'},
+    {o:['柠檬黑椒煎巴沙鱼','香煎龙利鱼','黑椒煎鳕鱼'],meat:'巴沙鱼',cat:'S'},
+    {o:['虾仁滑蛋 + 甜玉米','滑蛋牛肉','虾仁炒玉米'],meat:'虾仁 + 蛋',cat:'S'}
+  ];
+  var SCHED=[{d:3,m:0,k:7},{d:3,m:1,k:0},{d:4,m:0,k:8},{d:4,m:1,k:4},{d:5,m:0,k:6},{d:5,m:1,k:2},
+    {d:6,m:0,k:9},{d:6,m:1,k:5},{d:7,m:0,k:10},{d:7,m:1,k:3},{d:10,m:0,k:0},{d:10,m:1,k:7},
+    {d:11,m:0,k:4},{d:11,m:1,k:8},{d:12,m:0,k:1},{d:12,m:1,k:10},{d:13,m:0,k:5},{d:13,m:1,k:9},
+    {d:14,m:0,k:2},{d:14,m:1,k:6}];
+
+  /* ---------- 参考库：来自下厨房实际菜谱，按她的忌口标注怎么改 ---------- */
+  var LIB=[
+    {n:'卤牛腱片', p:'牛', c:'卤/冷切', src:'104074439、107765841、105967337',
+     why:'共同的共识是「卤好泡在汁里冷藏过夜，第二天再切」——这样切片不散，复热均匀', fix:'卤料去掉豆瓣酱，生抽替蚝油，糖减到 3g'},
+    {n:'番茄牛腩', p:'牛', c:'炖', src:'104122892、100352232',
+     why:'番茄打底炖，汤汁挂饭；电高压锅 35 分钟就够', fix:'不要番茄酱（含糖），靠番茄本身熬'},
+    {n:'豌豆角炒牛肉', p:'牛', c:'炒', src:'103846626',
+     why:'作者的减法很漂亮：盐不到 2g，靠半勺醋顶咸感', fix:'蚝油去掉，沿用半勺醋的思路'},
+    {n:'杂蔬牛肉焖', p:'牛', c:'焖', src:'105974161',
+     why:'金针菇南瓜铺底、肉盖上面、加盖焖 5 分钟出汁——一锅出，少油还入味', fix:'蚝油改生抽 3ml + 香菇粉'},
+    {n:'洋葱炒牛肉', p:'牛', c:'炒', src:'106880234',
+     why:'原话「铺平焖一下再翻炒就出锅，炒牛肉要快」——洋葱焦糖配牛肉', fix:'无需改，本来就干净'},
+    {n:'孜然牛肉粒', p:'牛', c:'炒', src:'106472744',
+     why:'孜然在中餐里顶辣顶香，适合微辣上限；冷冻后香气还在', fix:'孜然现磨，别用含盐的烧烤料'},
+
+    {n:'蒜香烤排骨', p:'猪', c:'烤', src:'106925109、107047248、103732123',
+     why:'三家做法一致的技巧：锡纸包住先焖熟，再揭纸上色——不会外焦里生', fix:'蚝油 15g 换生抽 5ml + 香菇粉；糖减半'},
+    {n:'糖醋排骨', p:'猪', c:'烧', src:'100627065',
+     why:'比例是 1 料酒 : 2 酱油 : 3 醋 : 4 糖，新手不会失手', fix:'糖从 4 勺降到 1.5 勺；醋用米醋'},
+    {n:'土豆焖排骨', p:'猪', c:'焖', src:'103732123',
+     why:'排骨铺在土豆片上烤/焖，土豆吸肉汁，比排骨还好吃', fix:'去掉辣椒面，白胡椒替'},
+    {n:'香菇蒸肉饼', p:'猪', c:'蒸', src:'我自己组的',
+     why:'菌鲜 + 肉鲜双叠加，蒸的最耐复热', fix:'香菇水代替鸡精'},
+
+    {n:'清蒸鲈鱼', p:'鱼', c:'蒸', src:'通用家常',
+     why:'2cm 厚蒸 8 分钟，倒掉盘里的水再淋油——这一步决定腥不腥', fix:'生抽 3ml 就够，别浇豉油'},
+    {n:'番茄煮鳕鱼/龙利鱼', p:'鱼', c:'煮', src:'104122892',
+     why:'番茄去皮炒出汁再下鱼，酸甜挂汁，复热不柴', fix:'番茄酱去掉，糖可以不放'},
+    {n:'丝瓜牛肉汤饭', p:'牛', c:'汤饭', src:'103834992',
+     why:'冷冻杂粮饭直接下汤煮 3 分钟——解决「冻饭复热发干」这个死结', fix:'海盐换普通盐，控在 1g'},
+    {n:'红烧鱼', p:'鱼', c:'烧', src:'通用家常',
+     why:'先煎定型再烧，鱼皮不破；汤汁浓适合装盒', fix:'老抽减半，靠糖色'},
+
+    {n:'葱香焖虾', p:'虾', c:'焖', src:'106880234、106905177',
+     why:'葱姜铺底、虾铺上面、加盖焖——不加水不加油，虾自己的汁就够', fix:'辣椒粉减到一小撮'},
+    {n:'荷兰豆炒虾丁', p:'虾', c:'炒', src:'106880234',
+     why:'荷兰豆提前焯，和虾一起下锅，脆甜配弹牙', fix:'无需改'},
+    {n:'虾仁滑蛋', p:'蛋虾', c:'炒', src:'106905177',
+     why:'蛋液加淀粉水，大火边缘结块转小火推——这步是嫩的关键', fix:'已按这个改过'},
+    {n:'蒜蓉蒸虾', p:'虾', c:'蒸', src:'通用家常',
+     why:'蒜蓉铺面蒸 6 分钟，零油，复热不缩水', fix:'生抽 2ml，别用蒸鱼豉油'},
+
+    {n:'蒸蛋羹', p:'蛋', c:'蒸', src:'通用家常',
+     why:'蛋液:水 = 1:1.5，过筛去泡，盖保鲜膜蒸 10 分钟——表面像布丁', fix:'无需改'},
+    {n:'洋葱炒蛋', p:'蛋', c:'炒', src:'通用家常',
+     why:'洋葱炒到焦黄再下蛋，甜味顶咸味', fix:'白胡椒替辣椒'},
+
+    {n:'孜然杏鲍菇', p:'素', c:'炒', src:'106905177',
+     why:'撕条小火炒干水分再撒孜然——纯素配菜也能很香，冻完不塌', fix:'无需改'},
+    {n:'青椒杏鲍菇', p:'素', c:'炒', src:'106880234',
+     why:'青椒微辣配杏鲍菇的滑韧，配任何主菜都行', fix:'青椒去籽，控制在 1 根'},
+    {n:'烤杂蔬', p:'素', c:'烤', src:'106905177',
+     why:'彩椒西葫芦洋葱一次烤三样，200℃ 25 分钟，省锅', fix:'无需改'},
+    {n:'醋溜土豆丝', p:'素', c:'炒', src:'通用家常',
+     why:'泡水去淀粉、大火快炒、醋最后淋——脆的关键', fix:'无需改'},
+    {n:'蒜香烤南瓜', p:'素', c:'烤', src:'通用家常',
+     why:'南瓜块拌蒜末和油，200℃ 25 分钟，比蒸的甜', fix:'无需改'}
+  ];
+
+  /* 库菜的保质期类型：L=30 天（牛猪炖炒）、S=14 天（鱼虾蛋、蔬菜多） */
+  var LIB_CAT={
+    '卤牛腱片':'L','番茄牛腩':'L','豌豆角炒牛肉':'S','杂蔬牛肉焖':'L','洋葱炒牛肉':'L','孜然牛肉粒':'L',
+    '蒜香烤排骨':'L','糖醋排骨':'L','土豆焖排骨':'L','香菇蒸肉饼':'L',
+    '清蒸鲈鱼':'S','番茄煮鳕鱼/龙利鱼':'S','丝瓜牛肉汤饭':'S','红烧鱼':'S',
+    '葱香焖虾':'S','荷兰豆炒虾丁':'S','虾仁滑蛋':'S','蒜蓉蒸虾':'S',
+    '蒸蛋羹':'S','洋葱炒蛋':'S',
+    '孜然杏鲍菇':'L','青椒杏鲍菇':'L','烤杂蔬':'L','醋溜土豆丝':'S','蒜香烤南瓜':'L'
+  };
+
+  /* 库里已补完整做法的菜（按她的忌口改写过：无蚝油、无鸡精、减糖减盐） */
+  var LIBHOW={
+    '卤牛腱片':{ing:'牛腱 150g/人 · 生抽 150ml · 八角 2 个 · 桂皮 1 块 · 香叶 2 片 · 姜 3 片 · 冰糖 3g',
+      cook:['牛腱清水泡 1 小时去血水，中途换一次水',
+            '冷水下锅加姜片料酒，水开撇净浮沫，煮 3 分钟捞出',
+            '加生抽、香料、冰糖，水没过肉，大火烧开转小火 1.5 小时（电高压锅 30 分钟）',
+            '筷子能插进去就关火，千万别捞出来 —— 连汤放凉后冷藏过夜',
+            '第二天取出擦干，逆纹切 3mm 薄片'],
+      re:'微波 1 分 30 秒。切片比炖块复热均匀，不会外老内冷。'},
+    '蒜香烤排骨':{ing:'猪肋排 200g/人 · 蒜末 15g · 生抽 5ml · 香菇粉 1g · 糖 2g · 淀粉 5g · 油 5g',
+      cook:['排骨剁小块，冷水泡 20 分钟去血',
+            '蒜末、生抽、香菇粉、糖抓匀，加淀粉抓黏，最后淋油，腌 1 小时以上（过夜更好）',
+            '烤盘垫锡纸，排骨码平，上面再盖一层锡纸封严',
+            '200℃ 烤 30 分钟 —— 这一步是焖熟，不是上色',
+            '揭掉上层锡纸，再烤 15 分钟上色'],
+      re:'微波 2 分钟，或空气炸锅 180℃ 5 分钟回脆。'},
+    '糖醋排骨':{ing:'猪肋排 200g/人 · 料酒 15ml · 生抽 25ml · 米醋 40ml · 冰糖 20g · 姜 3 片',
+      cook:['排骨温水洗净沥干',
+            '爆香姜片，下排骨炒到变色',
+            '按 1:2:3:4 下料酒、生抽、醋、糖',
+            '加水没过，小火焖 20 分钟',
+            '大火收汁到稠，全程翻动防糊'],
+      re:'微波 2 分钟。糖减过，复热不会发黏。'},
+    '葱香焖虾':{ing:'虾 200g/人 · 小葱 5 根 · 姜 5 片 · 生抽 3ml · 白胡椒',
+      cook:['虾去虾线，擦到全干',
+            '锅底铺满葱段姜片，虾铺在上面',
+            '不加水不加油，盖盖中火 3 分钟',
+            '开盖翻一下，淋生抽，再盖 1 分钟'],
+      re:'微波 1 分钟。焖虾复热会稍缩，别超时。'},
+    '孜然杏鲍菇':{ing:'杏鲍菇 2 根 · 孜然 2g · 盐 1g · 油 4g',
+      cook:['杏鲍菇用手撕成条（别切，撕的更挂汁）',
+            '干锅小火炒 5 分钟，炒出水再收干',
+            '加 4g 油中火炒到边缘焦黄',
+            '撒孜然和盐，翻匀出锅'],
+      re:'微波 1 分钟，或空气炸锅 180℃ 5 分钟。冻过也不塌。'},
+    '蒸蛋羹':{ing:'鸡蛋 2 个 · 温水 150ml · 盐 1g · 生抽 2ml',
+      cook:['蛋打散，加 1.5 倍温水（约 150ml），加盐',
+            '过筛两遍去泡沫 —— 不过筛必有蜂窝',
+            '盖保鲜膜，牙签扎几个孔',
+            '水开上锅中小火 10 分钟，关火焖 2 分钟'],
+      re:'微波 40 秒就够。蒸蛋复热容易老，宁短不长。'}
+  };
+  function openLibHow(n){
+    var d=LIBHOW[n];
+    if(!d){ toast('这道还没补做法'); return; }
+    var h='<div class="sh"><b>'+esc(n)+'</b><button class="sx" data-x>×</button></div>';
+    h+='<div class="inf" style="margin-bottom:12px;font-size:12px;line-height:1.65;">下面这份已经按你的忌口改过：没有蚝油、没有鸡精，糖盐都压过。</div>';
+    h+='<div class="k" style="font-weight:750;">配料（1 人份）</div>';
+    h+='<div style="font-size:12.5px;line-height:1.75;margin-top:5px;color:var(--ink2);">'+esc(d.ing)+'</div>';
+    h+='<div class="k" style="margin-top:15px;font-weight:750;">做法</div>';
+    h+='<ol style="margin:7px 0 0;padding-left:20px;font-size:13px;line-height:1.85;">'+
+      d.cook.map(function(x){ return '<li style="margin-bottom:5px;">'+esc(x)+'</li>'; }).join('')+'</ol>';
+    h+='<div class="k" style="margin-top:15px;font-weight:750;">复热</div>';
+    h+='<div class="ok" style="margin-top:6px;font-size:12.5px;line-height:1.7;">'+esc(d.re)+'</div>';
+    h+='<button class="btn primary wide" data-libadd="'+esc(n)+'" style="margin-top:14px;">写进「想做的菜」</button>';
+    $('sheetInner').innerHTML=h; $('sheet').classList.add('on');
+  }
+
+  /* 应季表：只收她能吃的（已排除十字花科） */
+  var SEASON={
+    1:['南瓜','山药','芋头','莲藕','土豆','胡萝卜','洋葱','冬瓜'],
+    2:['山药','芋头','莲藕','土豆','胡萝卜','洋葱'],
+    3:['莴笋','芦笋','豌豆','彩椒','番茄','土豆'],
+    4:['莴笋','芦笋','豌豆','彩椒','番茄','西葫芦'],
+    5:['番茄','西葫芦','茄子','彩椒','四季豆','玉米'],
+    6:['番茄','茄子','四季豆','彩椒','玉米','西葫芦'],
+    7:['番茄','茄子','四季豆','玉米','冬瓜','丝瓜'],
+    8:['番茄','茄子','四季豆','玉米','莲藕','冬瓜'],
+    9:['莲藕','南瓜','玉米','山药','洋葱','彩椒'],
+    10:['莲藕','南瓜','山药','芋头','洋葱','土豆'],
+    11:['南瓜','山药','芋头','莲藕','土豆','胡萝卜'],
+    12:['南瓜','山药','芋头','莲藕','土豆','胡萝卜','冬瓜']
+  };
+  function renderSeason(){
+    var m=(new Date()).getMonth()+1;
+    var arr=SEASON[m]||[];
+    $('seasonCard').innerHTML=
+      '<div class="row between"><div class="k" style="font-weight:750;color:var(--ink2);">'+m+' 月应季</div>'+
+      '<span class="tag t-g">已排除十字花科</span></div>'+
+      '<div class="seg" style="margin-top:8px;">'+arr.map(function(x){
+        return '<span style="font-size:12px;padding:6px 11px;border:1px solid var(--line);border-radius:11px;color:var(--ink2);background:#fff;font-weight:650;">'+x+'</span>';
+      }).join('')+'</div>'+
+      '<div class="note">当月便宜又好吃的一批。冻门只用根茎瓜果，绿叶菜走每天现烫。</div>'+
+      '<button class="btn primary wide" id="autoMenu" style="margin-top:9px;">一键按应季排好菜单</button>'+
+      '<div class="note">只改「备选」，不换菜——锅次和保质期都不动。排完哪道不顺眼，再单独点「换」。</div>';
+  }
+  function autoMenu(){
+    var m=(new Date()).getMonth()+1;
+    var sea=SEASON[m]||[];
+    MENU.forEach(function(mi,i){
+      var best=0, bs=-99;
+      mi.o.forEach(function(name,j){
+        var sc=0;
+        sea.forEach(function(v){ if(name.indexOf(v)>=0) sc+=2; });
+        if(j===0) sc+=0.4;
+        if(sc>bs){ bs=sc; best=j; }
+      });
+      S.menu[i]=best;
+    });
+    save(); renderMenu();
+    toast('已按 '+m+' 月排好');
+  }
+
+  /* 每道菜靠什么提鲜（对应「四鲜交叉」思路） */
+  var UM=['肉鲜 + 洋葱焦糖','肉鲜 + 番茄谷氨酸','肉鲜 + 番茄（炖）','肉鲜 + 米醋酸',
+    '肉鲜 + 洋葱焦糖','肉鲜 + 香菇鸟苷酸','虾鲜 + 番茄谷氨酸','鱼鲜 + 番茄谷氨酸',
+    '鱼鲜 + 葱姜','鱼鲜 + 柠檬','蛋鲜 + 虾鲜','蛋 + 谷物'];
+  /* 每道菜的配料、做法、复热。索引与 MENU 对齐；'b' 是早餐 */
+  var HOW=[
+    {ing:'牛里脊 145g · 彩椒 半个 · 洋葱 1/4 个 · 生抽 3ml · 香菇粉 1g · 淀粉 3g · 油 6g',
+     cook:['牛肉逆纹切 1.5cm 粒，加生抽 3ml + 水 10ml 抓 1 分钟，抓到水全被吸进去',
+           '加淀粉 3g 抓匀，最后淋 3g 油封住，腌 15 分钟',
+           '锅烧到微微冒烟，下 3g 油，牛肉摊平 30 秒别动，再翻炒到表面变色立刻盛出',
+           '原锅下洋葱炒到透明，加彩椒炒 40 秒（别超过）',
+           '倒回牛肉，撒黑胡椒和香菇粉，翻两下出锅。回锅后全程 1 分钟内'],
+     re:'微波盖盖中火 2 分钟，中途翻一次。彩椒会软，别再多加时间。'},
+
+    {ing:'牛肉末 145g · 番茄 2 个 · 洋葱 1/4 个 · 蒜 2 瓣 · 生抽 3ml',
+     cook:['番茄顶部划十字，开水烫 30 秒去皮切块',
+           '热锅先不放油，下牛肉末中火炒到出水、水收干、边缘微焦',
+           '加 3g 油，下洋葱末蒜末炒香',
+           '下番茄块中火炒 5 分钟，炒到出汁成糊',
+           '加 50ml 热水小火 3 分钟，出锅前放盐 1g'],
+     re:'微波盖盖 2 分 30 秒。汤汁会溅，一定盖紧。'},
+
+    {ing:'牛腱 145g/人 · 胡萝卜 1 根 · 土豆 1 个 · 姜 3 片 · 陈皮 1 块 · 山楂 2 片',
+     cook:['牛腱切 4cm 块，冷水下锅，水开撇净血沫，煮 3 分钟捞出用温水冲',
+           '锅下油爆香姜片，下牛腱翻炒 1 分钟',
+           '加热水没过肉 2cm，放陈皮山楂，小火 90 分钟（电高压锅 35 分钟）',
+           '最后 20 分钟下胡萝卜土豆块',
+           '盐 1g 在最后 10 分钟放 —— 早放肉会紧，炖再久也不烂'],
+     re:'微波盖盖 3 分钟，中途翻一次。汤汁多，用深一点的盒装。'},
+
+    {ing:'莲藕 1 节 · 牛肉片 145g · 蒜 2 瓣 · 米醋 8ml · 淀粉 3g',
+     cook:['藕去皮切 1.5cm 丁，泡白醋水防发黑，焯水 1 分钟捞出',
+           '牛肉片按腌法腌 15 分钟（盐+生抽+水抓，淀粉封，油封）',
+           '热锅下油，牛肉片滑散到变白盛出',
+           '原锅爆蒜末，下藕丁大火炒 2 分钟',
+           '倒回牛肉，沿锅边淋米醋，翻匀出锅。醋最后放才有香气'],
+     re:'微波盖盖 2 分钟。藕复热会回生变脆，这是正常的。'},
+
+    {ing:'猪里脊 145g · 洋葱 1 个 · 生抽 3ml · 白胡椒 · 淀粉 3g',
+     cook:['里脊逆纹切 3mm 片，盐 + 生抽 + 水抓吸收',
+           '加淀粉封住，最后淋油，腌 15 分钟',
+           '锅热下油，肉片摊开 30 秒不动再翻，变白就盛出',
+           '洋葱切丝炒到边缘焦黄，这步要 3 分钟，别急着下肉',
+           '倒回肉片，撒白胡椒，翻两下出锅'],
+     re:'微波 2 分钟。洋葱复热后更甜，这道第二天反而更好吃。'},
+
+    {ing:'猪前腿末 145g · 干香菇 4 朵 · 生抽 3ml · 淀粉 5g',
+     cook:['香菇泡发切细丁，泡香菇的水留着',
+           '肉末加盐 1g、生抽、30ml 香菇水，顺一个方向搅到起胶发黏',
+           '加香菇丁和淀粉拌匀',
+           '平铺进盘，厚度 1.5cm，用勺背压平压实',
+           '水开上锅蒸 15 分钟，关火再焖 2 分钟'],
+     re:'微波盖盖 2 分钟。蒸的比炒的耐复热，几乎不掉口感。'},
+
+    {ing:'虾仁 100g · 番茄 2 个 · 彩椒 半个 · 蒜 2 瓣',
+     cook:['虾仁用 1 勺面粉 + 1 勺料酒抓 1 分钟，冲净擦干 —— 去腥也去黏液',
+           '番茄烫皮切块，炒成糊',
+           '下虾仁，一变红立刻下彩椒',
+           '炒 1 分钟，盐出锅。虾仁炒久会老'],
+     re:'微波 1 分 30 秒。虾仁复热会稍硬，别超时。'},
+
+    {ing:'龙利鱼柳 160g · 番茄 2 个 · 淀粉 3g · 白胡椒',
+     cook:['鱼解冻后擦干，切 3cm 块，加盐、白胡椒、淀粉抓匀',
+           '番茄烫皮炒成糊，加 100ml 水煮开',
+           '下鱼块，小火 3 分钟，全程别翻动（一动就碎）',
+           '关火焖 1 分钟，再尝咸淡'],
+     re:'微波盖盖 2 分钟。鱼会出水，是正常的，别倒掉。'},
+
+    {ing:'鲈鱼净肉 160g · 姜丝 · 葱段 · 生抽 3ml',
+     cook:['鱼擦干，两面各划一刀，铺姜丝',
+           '水开上锅，2cm 厚蒸 8 分钟（每厚 1cm 加 2 分钟）',
+           '倒掉盘里的水 —— 这水是腥的',
+           '铺葱丝，淋 3ml 生抽，浇一勺烧到冒烟的热油'],
+     re:'微波盖盖 1 分 30 秒，别超 2 分钟，鱼肉会柴。'},
+
+    {ing:'巴沙鱼 160g · 柠檬 半个 · 黑胡椒 · 油 4g',
+     cook:['鱼擦到全干 —— 这一步不做到位，下锅必粘',
+           '盐 + 黑胡椒两面抹匀，腌 10 分钟',
+           '不粘锅中火，油薄薄一层，鱼下锅后 3 分钟别动',
+           '翻面再 3 分钟，边缘金黄就行',
+           '出锅挤柠檬'],
+     re:'空气炸锅 180℃ 6 分钟，比微波好。微波会让外皮软塌。'},
+
+    {ing:'虾仁 80g · 鸡蛋 3 个 · 甜玉米粒 50g · 水 15ml',
+     cook:['蛋打散，加 15ml 淀粉水（1g 淀粉 + 15ml 水），滑蛋才嫩；先别加盐',
+           '虾仁滑到变红盛出',
+           '锅转最小火，倒蛋液，边缘一凝固就用铲子往中间推',
+           '七分熟时下虾仁和玉米，关火用余温焖 30 秒',
+           '盐最后撒'],
+     re:'微波 1 分钟就够。久了蛋会老，这是这道菜唯一的坑。'},
+
+    {ing:'鸡蛋 2 个 · 杂粮粥 / 面包 · 猕猴桃 1 个',
+     cook:['鸡蛋冷水下锅，水开计时 6 分钟，捞出泡冷水 2 分钟（好剥）',
+           '主食：预约的粥直接盛；面包机做的切片',
+           '水果切开',
+           '全程 5 分钟，不用开火炒'],
+     re:'一次煮 6 个蛋，冷藏能放 3 天。'}
+  ];
+  var STEPS=[
+    {g:'周五晚 · 45 分',n:'分装生肉',m:'按每人一次量分袋，压平 ≤1.5cm 排气封口写日期'},
+    {g:'周五晚 · 45 分',n:'腌当天要用的几份',m:'先盐+生抽+水抓吸收 → 再加淀粉 → 最后淋油。顺序反了会变柴'},
+    {g:'周五晚 · 45 分',n:'菜洗净不切 + 摆出所有盒子',m:'切了会氧化；盒子提前摆台面省 15 分钟'},
+    {g:'周六 · 3 小时',n:'电饭煲下米',m:'糙米提前泡 4 小时；米量大分两锅，先看锅装不装得下'},
+    {g:'周六 · 3 小时',n:'牛腱冷水下锅焯',m:'姜葱料酒，冷水慢慢加热撇净血沫。热水下锅会把腥味锁在肉里'},
+    {g:'周六 · 3 小时',n:'切配全部根茎',m:'土豆泡水防氧化，莲藕泡白醋水防黑'},
+    {g:'周六 · 3 小时',n:'炖牛腱（可离开厨房）',m:'加陈皮+山楂小火。盐最后 10 分钟放，早放肉紧缩炖不烂'},
+    {g:'周六 · 3 小时',n:'蒸锅两三样',m:'南瓜山药一层、香菇肉饼一层。蒸不用看火'},
+    {g:'周六 · 3 小时',n:'饭出锅趁热装盒',m:'趁热装减少淀粉回生；摊凉期间把锅洗掉'},
+    {g:'周日 · 3.5 小时',n:'取肉 + 量调料',m:'生肉室温不放超 1 小时；用 1g 量勺把每道菜的盐生抽先量好'},
+    {g:'周日 · 3.5 小时',n:'炒 4 道（由淡到重）',m:'每道出锅擦锅 20 秒，比洗锅快 3 分钟'},
+    {g:'周日 · 3.5 小时',n:'装盒：先小盒再大盒',m:'同锅一半装小一半装大，装完立刻贴标签'},
+    {g:'周日 · 3.5 小时',n:'鱼和蛋（全排最后）',m:'蒸鱼连汁装盒；滑蛋 40 秒全程小火'},
+    {g:'周日 · 3.5 小时',n:'分批摊凉 → 贴标 → 入冻',m:'每批 10–12 盒，手摸盒底不烫（30–60 分钟）再盖盖'},
+    {g:'周日 · 3.5 小时',n:'冷藏那批先别冻',m:'前 2 天吃的直接进冷藏，鱼虾优先'}
+  ];
+
+  function mkPerson(name,sex,age,h,w,bf,goal,ill){
+    return {id:'p'+Math.random().toString(36).slice(2,7),name:name,sex:sex,age:age,h:h,w:w,bf:bf,
+      day:1.28,freq:1,int:1,goal:goal||['cut','gain'],ill:ill||['none']};
+  }
+  var S={
+    people:[
+      mkPerson('我','f',30,165,55,0,['cut','gain'],['none']),
+      mkPerson('他','m',30,175,70,0,['cut','gain'],['none'])
+    ],
+    tone:'B',cap:3.5,segs:3,frzL:175,frzN:6,cold:2,prep:5,
+    menu:[0,0,0,0,0,0,0,0,0,0,0],
+    home:{},abs:{},ck:{},ckAdd:{},inv:null,done:{},
+    fanMode:'all',fanWho:null,appl:{},want:'',have:'',swap:{},
+    lib:{
+      p:['鸡蛋','猪肉','牛肉','鱼','虾'],
+      v:['南瓜','胡萝卜','甜玉米','山药','芋头','番茄','四季豆','莲藕','洋葱','彩椒','西葫芦','茄子','莴笋','土豆','冬瓜'],
+      s:['大米','糙米','藜麦','玉米面']
+    }
+  };
+
+  function save(){
+    try{
+      var o=JSON.parse(localStorage.getItem(LS)||'{}');
+      o.app=S; localStorage.setItem(LS,JSON.stringify(o));
+    }catch(e){}
+  }
+  function load(){
+    try{
+      var o=JSON.parse(localStorage.getItem(LS)||'{}');
+      if(o.app){ S=o.app; if(!S.people||!S.people.length) S.people=[mkPerson('我','f',30,165,55,0,['cut','gain'],['none'])]; return; }
+      if(o.mob){
+        var m=o.mob;
+        var ppl=[];
+        if(m.A) ppl.push(Object.assign(mkPerson('我','f',30,165,55,0),m.A));
+        if(m.B) ppl.push(Object.assign(mkPerson('他','m',30,175,70,0),m.B));
+        if(ppl.length) S.people=ppl;
+        ['tone','cap','segs','frzL','frzN','cold','prep'].forEach(function(k){ if(m[k]!=null) S[k]=m[k]; });
+        if(m.menu) S.menu=m.menu; if(m.done) S.done=m.done;
+        if(m.st){
+          for(var k in m.st){
+            var q=k.split('-');
+            if(q.length!==4||!m.st[k]) continue;
+            var om=parseInt(q[3],10), nk=q[1]+'-'+q[2]+'-';
+            if(om===1) S.home[nk+'0']=true;
+            if(om===2) S.home[nk+'1']=true;
+          }
+        }
+      }
+    }catch(e){}
+  }
+  function seedHome(){
+    if(Object.keys(S.home).length) return;
+    var ids=S.people.map(function(p){return p.id;});
+    for(var w=0;w<2;w++)for(var d=0;d<7;d++)for(var m=0;m<2;m++)
+      S.home[w+'-'+d+'-'+m]=(d<5)?ids.slice():[];
+  }
+  /* 饭否表存的是「这餐谁吃盒」的成员 id 数组；旧版是布尔 true=全家 */
+  function migrateHome(){
+    if(S._homeV===2) return;
+    var ids=S.people.map(function(p){return p.id;});
+    var h=S.home||{};
+    Object.keys(h).forEach(function(k){
+      var v=h[k];
+      if(v===true) h[k]=ids.slice();
+      else if(Array.isArray(v)) h[k]=v.filter(function(id){ return ids.indexOf(id)>=0; });
+      else h[k]=[];
+    });
+    S.home=h;
+    S._homeV=2;
+  }
+  /* 打卡旧数据：第 5 态「没在家吃」已合并进「没吃备餐」 */
+  function migrateCk(){
+    if(S._ckV===2) return;
+    var ck=S.ck||{};
+    Object.keys(ck).forEach(function(d){
+      var c=ck[d]||{};
+      ['b','l','d'].forEach(function(m){ if(c[m]===5) c[m]=2; });
+    });
+    S._ckV=2;
+  }
+  function homeOf(k){
+    var v=S.home[k];
+    if(v===true) return S.people.map(function(p){return p.id;});
+    if(!Array.isArray(v)) return [];
+    return v.filter(function(id){ return S.people.some(function(p){return p.id===id;}); });
+  }
+  function fanMode(){ return S.people.length>2?'one':(S.fanMode==='one'?'one':'all'); }
+  function curFanPerson(){
+    if(fanMode()==='all') return null;
+    var id=S.fanWho;
+    if(!S.people.some(function(p){return p.id===id;})) id=S.people[0]?S.people[0].id:null;
+    return id;
+  }
+  load(); migrateHome(); migrateCk(); seedHome();
+
+  function $(id){return document.getElementById(id);}
+  function R(n,d){ d=d==null?0:d; return (Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toFixed(d); }
+  function pad(n){ return n<10?'0'+n:''+n; }
+  function dstr(dt){ return dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate()); }
+
+  function bfOf(p){
+    if(p.bf>0) return {v:p.bf,est:false};
+    var bmi=p.w/Math.pow(p.h/100,2);
+    return {v:Math.max(5,Math.min(50,1.2*bmi+0.23*p.age-10.8*(p.sex==='f'?0:1)-5.4)),est:true};
+  }
+  function planOf(p){
+    var bmr=10*p.w+6.25*p.h-5*p.age-(p.sex==='f'?161:-5);
+    var add=[0,0.05,0.1,0.15][p.freq]||0;
+    var pal=+(p.day+add*p.int).toFixed(3);
+    var tdee=bmr*pal, g=p.goal||[];
+    var rc=(g.indexOf('cut')>=0&&g.indexOf('gain')>=0);
+    var delta=rc?0:(g.indexOf('cut')>=0?-400:(g.indexOf('gain')>=0?130:0));
+    var pk=rc?2.1:(g.indexOf('cut')>=0?1.9:(g.indexOf('gain')>=0?1.8:1.6));
+    var kcal=tdee+delta;
+    var b0=bfOf(p), lean=p.w*(1-b0.v/100), bmi0=p.w/Math.pow(p.h/100,2);
+    var base=bmi0>25?lean:p.w;
+    var pro=Math.min(base*pk,base*2.2);
+    var fat=Math.max(base*1.0,kcal*0.25/9);
+    var carb=Math.max(80,(kcal-pro*4-fat*9)/4);
+    var salt=((p.ill||[]).indexOf('bp')>=0)?3:4;
+    function box(k){
+      var pr=pro*(k/kcal), cb=carb*(k/kcal);
+      var mr=Math.max(55,(pr-4)/0.20), mf=Math.max(55,(pr-4)/0.18);
+      var rr=Math.max(25,(cb-8)/0.75), vr=Math.max(70,Math.min(260,mr*1.35));
+      var tot=mr*0.78+rr*2.3+vr*0.85;
+      var VS=[400,500,600,750,800,1000], vol=1000;
+      for(var i=0;i<VS.length;i++){ if(tot*1.47<=VS[i]*1.02){ vol=VS[i]; break; } }
+      return {kcal:k,mr:mr,mf:mf,rr:rr,vr:vr,tot:tot,vol:vol};
+    }
+    return {pal:pal,tdee:tdee,kcal:kcal,pro:pro,fat:fat,carb:carb,salt:salt,bf:b0,
+      route:rc?'重组':(g.indexOf('cut')>=0?'减脂':(g.indexOf('gain')>=0?'增肌':'维持')),
+      noon:box(kcal*0.28),night:box(kcal*0.27)};
+  }
+  function perMeal(){ return S.people.length; }
+  function weekBoxes(){
+    var n=0;
+    for(var d=0;d<7;d++)for(var m=0;m<2;m++){
+      n+=homeOf('0-'+d+'-'+m).length;
+      n+=homeOf('1-'+d+'-'+m).length;
+    }
+    return n/2;
+  }
+  function readiness(){
+    var wk=weekBoxes();
+    var Bs=Math.floor((S.cap-0.6)/0.175), Bm=Bs*S.segs;
+    var two=wk*2;
+    var pMax=two>0?Math.max(1,Math.min(4,Math.floor(Bm*2/two))):1;
+    return {wk:wk,Bm:Bm,two:two,pMax:pMax,fit:two<=Bm};
+  }
+  function dayOfDate(dt){
+    var dow=dt.getDay();
+    var diff=(dow-S.prep+7)%7;
+    var prep=new Date(dt); prep.setDate(dt.getDate()-diff); prep.setHours(0,0,0,0);
+    var made=new Date(prep); made.setDate(prep.getDate()+1);
+    return {n:Math.floor((dt-made)/864e5)+1,prep:prep,made:made};
+  }
+  function dishName(k){ return (S.swap&&S.swap[k]) || MENU[k].o[S.menu[k]]; }
+  function catOf(k){
+    var sw=S.swap&&S.swap[k];
+    return (sw&&LIB_CAT[sw])||MENU[k].cat;
+  }
+  function libFor(mi){
+    var m=MENU[mi], t;
+    if(m.meat.indexOf('牛')===0) t='牛';
+    else if(m.meat.indexOf('猪')===0) t='猪';
+    else if(m.meat.indexOf('虾')>=0) t='虾';
+    else if(m.meat.indexOf('蛋')>=0) t='蛋';
+    else t='鱼';
+    return LIB.filter(function(x){ return x.p===t && LIBHOW[x.n]; });
+  }
+  function sxCkAdd(k){ S.ckAdd=S.ckAdd||{}; return S.ckAdd[k]||null; }
+  /* 打卡状态：0 未记 / 1 已吃 / 2 没吃备餐（盒还在） / 3 剩了 / 4 不够 */
+  var CK_SYM=['','✓','○','½','↑'];
+  var CK_NAME=['未记','已吃','没吃备餐','剩了','不够'];
+  var CK_CYCLE=[0,1,2,3,4];   /* 点击顺序：已吃 → 没吃备餐 → 剩了 → 不够 → 重置 */
+  function ckNext(v){
+    var i=CK_CYCLE.indexOf(v||0);
+    return CK_CYCLE[(i+1)%CK_CYCLE.length];
+  }
+  function intake(){
+    var np=S.people.length;
+    var prep=dayOfDate(new Date()).prep;
+    var todayN=dayOfDate(new Date()).n;
+    if(todayN<0) todayN=0;
+    if(todayN>14) todayN=14;
+    var made=0, eat=0, need=0, gap=0, out=0, leftover=0, skip=0, short=0, addBox=0;
+    var keys=['l','d'];
+    for(var n=1;n<=14;n++){
+      var dt=new Date(prep); dt.setDate(prep.getDate()+n);
+      var c=S.ck[dstr(dt)]||{};
+      var w=n<=7?0:1;
+      var dd=((S.prep+n)%7+6)%7;
+      for(var j=0;j<2;j++){
+        var pl=homeOf(w+'-'+dd+'-'+j).length;
+        made+=pl;
+        var st=c[keys[j]]||0;
+        if(st===0){
+          if(n&&n<=todayN) eat+=pl; else need+=pl;   /* 过了的日子按吃了算，后面的算需求 */
+          continue;
+        }
+        var q=pl||np;                                /* 计划外回家吃时，按全员估 */
+        if(st===1) eat+=q;                           /* 已吃 */
+        else if(st===2) skip++;                      /* 没吃备餐：整盒还在冰箱 */
+        else if(st===3){ eat+=q*0.5; leftover++; }   /* 剩了：半盒还在冰箱，下轮该减量 */
+        else if(st===4){                             /* 不够：吃完还不够 */
+          eat+=q; gap+=q*0.5; short++;
+          var ak=sxCkAdd(dstr(dt)+'-'+keys[j]);
+          addBox+=((ak&&ak.add)||0)*q;
+        }
+      }
+    }
+    var left=made-eat;                                /* >0 冰箱还有；<0 已经吃超 */
+    return {plan:made,made:made,eat:eat,need:need,left:left,
+      leftBox:Math.max(0,left),over:Math.max(0,-left),
+      gap:gap,out:out,leftover:leftover,skip:skip,short:short,addBox:addBox,todayN:todayN};
+  }
+  function invLine(est){
+    var s='已做 <b>'+est.made+'</b> 盒 · 已吃 <b>'+R(est.eat,1)+'</b> 盒';
+    if(est.over>0){
+      s+='　<b style="color:var(--r);">已经吃超 '+R(est.over,1)+' 盒</b>，后面几天得靠现做或外食顶。';
+    }else{
+      s+='　→ 冰箱里<b>还剩 '+R(est.leftBox,1)+' 盒</b>';
+      if(est.need>0){
+        if(est.leftBox>=est.need) s+='；往后还要 '+est.need+' 盒，<b style="color:var(--g);">够吃</b>。';
+        else s+='；往后还要 '+est.need+' 盒，<b style="color:var(--r);">缺 '+(est.need-est.leftBox)+' 盒</b>，那几餐现做或外食。';
+      }else s+='。';
+    }
+    if(est.leftover>0) s+='<br>有 <b>'+est.leftover+' 餐</b>记成「剩了」 <b style="color:var(--a);">下轮这几餐该减量</b>。';
+    if(est.short>0) s+='<br>有 <b>'+est.short+' 餐</b>记成「不够」'+(est.addBox>0?('，已选加量约 '+R(est.addBox,1)+' 份'):'，还没定加不加量')+'。';
+    if(est.skip>0) s+='<br>有 <b>'+est.skip+' 餐</b>记成「没吃备餐」，盒还在冰箱。';
+    return s;
+  }
+
+  /* ---------- 今天 ---------- */
+  var selDate=new Date();
+  function renderWeek(){
+    var base=new Date(); base.setHours(0,0,0,0);
+    var dow=(base.getDay()+6)%7;
+    var mon=new Date(base); mon.setDate(base.getDate()-dow);
+    var h='';
+    for(var i=0;i<7;i++){
+      var d=new Date(mon); d.setDate(mon.getDate()+i);
+      var ds=dstr(d), ck=S.ck[ds]||{};
+      var full=(ck.b&&ck.l&&ck.d);
+      var day=dayOfDate(d);
+      var has=(day.n>=1&&day.n<=14&&day.n>2);
+      h+='<div class="wd'+(ds===dstr(selDate)?' on':'')+(has?' has':'')+(full?' done':'')+'" data-day="'+ds+'">'+
+         '<div class="dw">'+WN[i]+'</div><div class="dn">'+d.getDate()+'</div><div class="dot"></div></div>';
+    }
+    $('wk').innerHTML=h;
+  }
+  function renderToday(){
+    var dt=selDate, ds=dstr(dt), day=dayOfDate(dt);
+    var isToday=(ds===dstr(new Date()));
+    $('hsub').textContent=(dt.getMonth()+1)+' 月 '+dt.getDate()+' 日 '+WD[dt.getDay()]+(isToday?' · 今天':'');
+    var ck=S.ck[ds]||{};
+    renderWeek();
+
+    var hero=$('hero'), meals=$('meals'), tip=$('tip');
+    if(day.n<1||day.n>14){
+      hero.innerHTML='<div class="lab">这一轮已经结束</div><div class="main">下一轮 '+(S.prep===5?'周五':WD[S.prep])+' 备餐</div><div class="sub">先看「计划」页确认盒数，前一晚可以先把生肉分装好。</div>';
+      meals.innerHTML='';
+      tip.innerHTML='<div class="k">提前一晚</div><div style="font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.65;">分装生肉、腌上、菜洗净不切——45 分钟不动火，做完周末只剩开火。</div>';
+    }else if(day.n<=2){
+      hero.innerHTML='<div class="lab">制作日 · 第 '+day.n+' 天</div><div class="main">'+(day.n===1?'煮饭 + 炖 + 蒸 + 焯':'炒 + 煎 + 蒸鱼 + 装盒')+'</div><div class="sub">今天不吃盒。点下面任意一道看做法。</div>';
+      var mh='';
+      MENU.forEach(function(m,i){
+        mh+='<div class="mrow" data-how="'+i+'"><div class="mname" style="flex:0 0 16px;">'+(i+1)+'</div>'+
+            '<div class="mdish" style="font-size:13.5px;">'+m.o[S.menu[i]]+'</div>'+
+            '<div class="mgo">›</div></div>';
+      });
+      meals.innerHTML=mh;
+      tip.innerHTML='<div class="k">今天别硬撑</div><div style="font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.65;">手臂酸或想坐下就停手，剩下的改成「现炒 1 道 + 拿冷冻盒」。<b>停在这里不算失败。</b></div>';
+    }else{
+      var ms=SCHED.filter(function(x){return x.d===day.n;});
+      var cold=(day.n<=2+S.cold);
+      hero.innerHTML='<div class="lab">第 '+day.n+' 天 · 还剩 '+(14-day.n)+' 天</div>'+
+        '<div class="main">从'+(cold?'冷藏':'冷冻')+'拿</div>'+
+        '<div class="sub">'+(cold?'冷藏那批 2 天内吃完，鱼虾优先。':'前一晚挪一盒到冷藏；赶时间直接微波加 30 秒。')+'</div>';
+      var hh='';
+      hh+='<div class="mrow" data-how="b"><div class="mname">早餐</div>'+
+          '<div class="mdish">'+breakDish()+' <span class="tag t-a">不用盒</span></div>'+
+          '<div class="mgo">›</div></div>';
+      ms.forEach(function(x){
+        var nm=dishName(x.k), s=(catOf(x.k)==='S');
+        hh+='<div class="mrow" data-how="'+x.k+'"><div class="mname">'+(x.m===0?'午餐':'晚餐')+'</div>'+
+            '<div class="mdish">'+nm+' <span class="tag '+(s?'t-b':'t-g')+'">'+(s?'14 天':'30 天')+'</span></div>'+
+            '<div class="mgo">›</div></div>';
+      });
+      meals.innerHTML=hh;
+      tip.innerHTML='<div class="k">别忘了</div><div style="font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.7;">· 微波必须盖盖；大盒加时并翻拌一次<br>· 绿叶菜今天现烫 3 分钟（水多火大时间短）<br>· 红肉那顿配彩椒或番茄，没配上就饭后 1 小时吃个猕猴桃</div>';
+    }
+
+    var est=intake();
+    var stk=$('stock');
+    if(day.n>2&&day.n<=14&&est.made>0){
+      var tone='g', msg='';
+      if(est.over>0){
+        tone='r'; msg='已经吃超 '+R(est.over,1)+' 盒，后面几餐现做或外食顶。';
+      }else if(est.need>0&&est.leftBox<est.need){
+        tone='r'; msg='往后还要 '+est.need+' 盒，<b>缺 '+(est.need-Math.floor(est.leftBox))+' 盒</b>，那几餐现做或外食。';
+      }else if(est.need>0){
+        tone='g'; msg='往后还要 '+est.need+' 盒，够吃。';
+      }else{
+        tone='g'; msg='本轮已经吃完了，等下一轮备餐。';
+      }
+      if(est.skip>0) msg+='<br>另有 '+est.skip+' 餐记成「没吃备餐」，盒还在。';
+      stk.style.display='block';
+      stk.innerHTML='<div class="row between"><div class="k" style="font-weight:750;color:var(--ink2);">冰箱里还剩</div>'+
+        '<span class="tag t-'+tone+'">'+R(est.leftBox,1)+' 盒</span></div>'+
+        '<div style="font-size:12.5px;color:var(--ink2);margin-top:5px;line-height:1.7;">'+msg+'</div>';
+    }else{
+      stk.style.display='none'; stk.innerHTML='';
+    }
+
+    var cks=[['b','早餐'],['l','午餐'],['d','晚餐']];
+    $('cks').innerHTML=cks.map(function(x){
+      var st=ck[x[0]]||0;
+      return '<div class="ck s'+st+'" data-ck="'+x[0]+'">'+
+        '<div class="cl">'+x[1]+'</div>'+
+        '<div class="ci">'+(st?CK_SYM[st]:'○')+'</div>'+
+        '<div class="cst">'+CK_NAME[st]+'</div></div>';
+    }).join('');
+    var lastCk=ck.d||ck.l||ck.b||0;
+    $('ckhint').innerHTML=lastCk
+      ? ('现在是「'+CK_NAME[lastCk]+'」　再点 → '+CK_NAME[ckNext(lastCk)])
+      : '点一下＝已吃 ✓　在外吃就再点一下';
+
+    var mDays=Object.keys(S.ck).filter(function(k){return k.slice(0,7)===ds.slice(0,7);});
+    var fullDays=mDays.filter(function(k){var c=S.ck[k];return c.b&&c.l&&c.d;}).length;
+    var rate=mDays.length?Math.round(fullDays/mDays.length*100):0;
+    var streak=calcStreak();
+    $('ckStats').innerHTML=
+      '<div class="stat"><div class="k">连续全打</div><div class="v">'+streak+'<span style="font-size:11px;"> 天</span></div></div>'+
+      '<div class="stat"><div class="k">本月完成</div><div class="v">'+rate+'<span style="font-size:11px;">%</span></div></div>'+
+      '<div class="stat"><div class="k">本月打卡</div><div class="v">'+mDays.length+'<span style="font-size:11px;"> 天</span></div></div>';
+    renderPhotos(); renderBreak();
+  }
+  /* 不够 → 追问加食 */
+  var shKey=null;
+  function renderShort(){
+    var cur=S.ckAdd[shKey]||{add:0,items:[]};
+    var h='<div class="sh"><b>这餐不够</b><button class="sx" data-x>×</button></div>';
+    h+='<div class="inf" style="margin-bottom:13px;font-size:12.5px;line-height:1.7;">记一下，下轮备餐按这个调分量。<b>今天多吃了什么</b>也算信息——能看出缺的是蛋白还是主食。</div>';
+    h+='<div class="k" style="font-weight:750;">下轮这餐要不要加量</div>';
+    h+='<div class="seg" style="margin-top:8px;">'+
+      [[0,'不加'],[0.5,'加半份'],[1,'加一份']].map(function(o){
+        return '<button class="sb'+(cur.add===o[0]?' on':'')+'" data-shadd="'+o[0]+'" style="font-size:12.5px;padding:8px 14px;">'+o[1]+'</button>';
+      }).join('')+'</div>';
+    h+='<div class="note">只动这一餐，不改另一个人的分量。</div>';
+    h+='<div class="k" style="margin-top:15px;font-weight:750;">今天还吃了什么</div>';
+    h+='<div class="seg" style="margin-top:8px;">'+
+      [['egg','蛋'],['staple','主食'],['fruit','水果'],['nuts','坚果'],['snack','零食'],['out','外卖']].map(function(o){
+        return '<button class="sb'+((cur.items||[]).indexOf(o[0])>=0?' on':'')+'" data-shitem="'+o[0]+'" style="font-size:12.5px;padding:8px 14px;">'+o[1]+'</button>';
+      }).join('')+'</div>';
+    h+='<div class="note">这些不算进盒数，只看缺口来源。</div>';
+    h+='<button class="btn primary wide" data-shsave="1" style="margin-top:15px;">存下</button>';
+    $('sheetInner').innerHTML=h;
+  }
+  function openShort(ds,meal){
+    shKey=ds+'-'+meal;
+    renderShort();
+    $('sheet').classList.add('on');
+  }
+  function calcStreak(){
+    var n=0, d=new Date();
+    for(var i=0;i<120;i++){
+      var k=dstr(d), c=S.ck[k];
+      if(c&&c.b&&c.l&&c.d) n++;
+      else if(i>0) break;
+      d.setDate(d.getDate()-1);
+    }
+    return n;
+  }
+
+  /* ---------- 计划 ---------- */
+  var calY=(new Date()).getFullYear(), calM=(new Date()).getMonth(), calSel=dstr(new Date());
+  function renderCal(){
+    $('calTitle').textContent=calY+' 年 '+(calM+1)+' 月';
+    var first=new Date(calY,calM,1);
+    var start=(first.getDay()+6)%7;
+    var days=new Date(calY,calM+1,0).getDate();
+    var h='';
+    WN.forEach(function(w){ h+='<div class="ch">'+w+'</div>'; });
+    for(var i=0;i<start;i++) h+='<div class="cd blank"></div>';
+    for(var d=1;d<=days;d++){
+      var dt=new Date(calY,calM,d), ds=dstr(dt), ck=S.ck[ds]||{};
+      var day=dayOfDate(dt), cls='cd';
+      if(ck.b&&ck.l&&ck.d) cls+=' allck';
+      else if(day.n>=1&&day.n<=14) cls+=' eat';
+      if(day.n===1||day.n===2) cls+=' made';
+      if(ds===dstr(new Date())) cls+=' today';
+      if(ds===calSel) cls+=' sel';
+      var d1=ck.l||0, d2=ck.d||0;
+      var ateD=(d1===1||d1===2||d1===4||d2===1||d2===2||d2===4);
+      var outD=(d1===2||d2===2)&&!ateD;
+      var dot= ateD?'<span class="pd"></span>':(outD?'<span class="pd out"></span>':((ck.b||ck.l||ck.d)?'<span class="pd"></span>':''));
+      h+='<div class="'+cls+'" data-cal="'+ds+'">'+d+dot+'</div>';
+    }
+    $('cal').innerHTML=h;
+  }
+  function renderDayDetail(){
+    var dt=new Date(calSel+'T00:00:00'), day=dayOfDate(dt), box=$('dayDetail');
+    if(day.n<1||day.n>14){ box.style.display='none'; return; }
+    box.style.display='block';
+    var ms=SCHED.filter(function(x){return x.d===day.n;});
+    var ck=S.ck[calSel]||{};
+    var h='<div class="row between"><div class="k" style="font-weight:750;color:var(--ink2);">'+
+      (dt.getMonth()+1)+' 月 '+dt.getDate()+' 日 · 第 '+day.n+' 天</div>'+
+      '<span class="tag '+(ck.l===2&&ck.d===2?'t-a':(ck.l&&ck.d?'t-g':'t-o'))+'">'+
+      (ck.l===2&&ck.d===2?'这餐没吃':(ck.l&&ck.d?'已打卡':'待吃'))+'</span></div>';
+    if(!ms.length){
+      h+='<div style="font-size:13px;color:var(--ink2);margin-top:7px;">这天不用盒（周末），现做或外食。</div>';
+    }else{
+      h+='<div style="margin-top:8px;">';
+      ms.forEach(function(x){
+        h+='<div style="font-size:13.5px;font-weight:650;padding:3px 0;">'+(x.m===0?'午餐':'晚餐')+'　'+dishName(x.k)+
+           '<span class="tag '+(catOf(x.k)==='S'?'t-b':'t-g')+'" style="margin-left:7px;">'+(catOf(x.k)==='S'?'14 天':'30 天')+'</span></div>';
+      });
+      h+='</div>';
+    }
+    $('dayDetail').innerHTML=h;
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function renderFan(){
+    var n=S.people.length, mode=fanMode(), cur=curFanPerson();
+    function chips(c){
+      return '<div class="seg" style="margin-bottom:8px;">'+
+        S.people.map(function(p){
+          return '<button class="sb'+(p.id===c?' on':'')+'" data-fw="'+p.id+'" style="font-size:12px;padding:7px 12px;">'+esc(p.name)+'</button>';
+        }).join('')+
+        '<button class="sb" data-fwall="1" style="font-size:12px;padding:7px 12px;color:var(--ink2);">全部人</button></div>';
+    }
+    var mh='';
+    if(n===1){
+      mh='';
+    }else if(n===2){
+      mh+='<div class="seg" style="margin-bottom:9px;">'+
+        '<button class="sb'+(mode==='all'?' on':'')+'" data-fm="all" style="font-size:12px;padding:7px 12px;">同时勾两人</button>'+
+        '<button class="sb'+(mode==='one'?' on':'')+'" data-fm="one" style="font-size:12px;padding:7px 12px;">分开勾</button></div>';
+      if(mode==='one') mh+=chips(cur);
+    }else{
+      mh+=chips(cur);
+    }
+    $('fanMode').innerHTML=mh;
+
+    var h='<div class="fh"></div><div class="fh">午</div><div class="fh">晚</div>';
+    for(var w=0;w<2;w++){
+      h+='<div class="fl" style="grid-column:1/-1;margin-top:6px;color:var(--ink2);font-weight:750;">第 '+(w+1)+' 周</div>';
+      for(var d=0;d<7;d++){
+        h+='<div class="fl">'+WN[d]+'</div>';
+        for(var m=0;m<2;m++){
+          var k=w+'-'+d+'-'+m, ids=homeOf(k);
+          var on=cur?ids.indexOf(cur)>=0:ids.length>0;
+          var part=!!cur&&ids.length>0&&!on;
+          h+='<div class="c'+(on?' on':'')+(part?' part':'')+'" data-hk="'+k+'"></div>';
+        }
+      }
+    }
+    $('fan').innerHTML=h;
+
+    var who=cur?((S.people.filter(function(p){return p.id===cur;})[0]||{}).name||''):'';
+    var note;
+    if(n===1) note='勾＝这天这餐拿盒。周末在家但不用盒的不要勾。';
+    else if(mode==='all') note='勾＝两人都在家吃。谁那天不来，切到「分开勾」单独改。';
+    else note='正在编辑「'+esc(who)+'」。勾＝这餐拿'+esc(who)+'的盒；<span style="color:var(--g)">·</span> 表示别人吃、'+esc(who)+'不吃。<br>人多了就一个一个点，点「全部人」可以把已勾的餐位一次性补成全员。';
+    $('fanNote').innerHTML=note;
+  }
+  function renderPlan(){
+    renderCal(); renderDayDetail(); renderFan();
+    var wk=weekBoxes(), ra=readiness();
+    $('fanSum').textContent=R(wk)+' 盒/周';
+
+    var totalBox=ra.wk*ra.pMax;
+    var avgVol=0;
+    S.people.forEach(function(p){ var q=planOf(p); avgVol+=(q.noon.vol+q.night.vol)/2; });
+    avgVol=avgVol/Math.max(1,S.people.length)*2.1/1000;
+    var coldBox=Math.round(wk*S.cold/5);
+    var frz=Math.max(0,totalBox-coldBox);
+    var frzVol=frz*avgVol;
+    var ratio=frzVol>0?S.frzL/frzVol:99;
+    $('planStats').innerHTML=
+      '<div class="stat"><div class="k">总盒数</div><div class="v">'+totalBox+'</div></div>'+
+      '<div class="stat"><div class="k">周期</div><div class="v">'+ra.pMax+'<span style="font-size:11px;"> 周</span></div></div>'+
+      '<div class="stat"><div class="k">上限</div><div class="v">'+ra.Bm+'</div></div>';
+    $('frCard').innerHTML='<div class="row between"><div class="k">冷冻容量比值</div>'+
+      '<span class="tag '+(ratio>=3?'t-g':(ratio>=2?'t-a':'t-r'))+'">'+(ratio>=3?'装得下':(ratio>=2?'偏紧':'装不下'))+'</span></div>'+
+      '<div class="row between" style="margin-top:6px;"><div class="v">'+R(ratio,2)+'</div><div style="font-size:12px;color:var(--ink3);">'+S.frzL+' ÷ '+R(frzVol,1)+' L</div></div>'+
+      '<div class="note">冷冻 '+frz+' 盒 · 冷藏分走 '+coldBox+' 盒。≥3 绿灯；2–3 黄灯先改袋装或降周期。</div>';
+
+    var ph='';
+    S.people.forEach(function(p){
+      var q=planOf(p);
+      ph+='<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line2);">'+
+        '<div><div style="font-size:13.5px;font-weight:750;">'+p.name+'</div>'+
+        '<div style="font-size:11.5px;color:var(--ink3);">'+q.route+' · '+R(q.kcal)+' kcal · 蛋白 '+R(q.pro)+'g</div></div>'+
+        '<div style="text-align:right;"><div style="font-size:13px;font-weight:750;">'+q.noon.vol+'ml</div>'+
+        '<div style="font-size:11px;color:var(--ink3);">肉 '+R(q.noon.mr)+'g / 鱼虾 '+R(q.noon.mf)+'g</div></div></div>';
+    });
+    $('ptCard').innerHTML='<div class="k" style="margin-bottom:4px;">每人午盒（生重）</div>'+ph+
+      '<div class="note">盒容量按总熟重 ÷0.85 ÷0.8 推算，吸附到 500/600/750/800/1000。</div>';
+  }
+
+  /* ---------- 菜单 ---------- */
+  function renderLibRef(){
+    if(!S.libOpen){
+      $('libCard').innerHTML='<div class="row between"><div class="k" style="font-weight:750;color:var(--ink2);">参考库</div>'+
+        '<span class="tag t-b">'+LIB.length+' 道</span></div>'+
+        '<div style="font-size:12.5px;color:var(--ink2);margin-top:5px;line-height:1.7;">从下厨房实际菜谱里筛出来的，每道都标好了<b>你要怎么改</b>。点菜名可以写进「想做的菜」。</div>'+
+        '<button class="btn primary wide" id="libOpen" style="margin-top:9px;">展开参考库</button>';
+      return;
+    }
+    var groups=[['牛','牛肉'],['猪','猪肉'],['鱼','鱼'],['虾','虾'],['蛋虾','虾 · 蛋'],['蛋','蛋'],['素','素配菜']];
+    var h='<div class="row between"><div class="k" style="font-weight:750;color:var(--ink2);">参考库</div>'+
+      '<span class="tag t-g">'+LIB.length+' 道</span></div>';
+    groups.forEach(function(g){
+      var arr=LIB.filter(function(x){ return x.p===g[0]; });
+      if(!arr.length) return;
+      h+='<div class="k" style="margin-top:13px;font-weight:750;color:var(--ink3);">'+g[1]+'</div>';
+      arr.forEach(function(x){
+        h+='<div style="padding:8px 0;border-bottom:1px solid var(--line2);">'+
+          '<div style="font-size:13.5px;font-weight:750;cursor:pointer;color:var(--ink);" data-libadd="'+esc(x.n)+'">'+
+          esc(x.n)+' <span style="font-size:11px;color:var(--ink3);font-weight:600;">'+esc(x.c)+'</span></div>'+
+          '<div style="font-size:11.5px;color:var(--ink2);line-height:1.65;margin-top:2px;">'+esc(x.why)+'</div>'+
+          '<div style="font-size:11px;color:var(--o);line-height:1.6;margin-top:2px;">改：'+esc(x.fix)+'</div>'+
+          ((x.src.indexOf('我自己')<0&&x.src.indexOf('通用')<0)?('<div style="font-size:10px;color:var(--ink4);margin-top:1px;">下厨房 '+esc(x.src)+'</div>'):'')+
+          '</div>';
+      });
+    });
+    h+='<button class="btn wide" id="libClose" style="margin-top:10px;">收起</button>';
+    $('libCard').innerHTML=h;
+  }
+  function renderMenu(){
+    renderSeason(); renderLibRef();
+    $('umamiCard').innerHTML=
+      '<div class="k" style="font-weight:750;color:var(--ink2);">为什么这些菜不寡淡</div>'+
+      '<div style="font-size:12.5px;color:var(--ink2);margin-top:6px;line-height:1.75;">'+
+      '鲜味不是一个来源，是四类叠加：<b>肉鲜</b>（牛猪鱼虾）＋<b>菌鲜</b>（香菇）＋<b>谷氨酸</b>（番茄）＋<b>酸</b>（柠檬/醋）。'+
+      '两类同时下锅，鲜味能放大好几倍——所以少放酱油也不等于没味道。</div>'+
+      '<div style="font-size:12.5px;color:var(--ink2);margin-top:8px;line-height:1.75;">'+
+      '<b style="color:var(--r);">你不能用的两类</b>：海菜鲜（海带紫菜虾皮，桥本限碘）、发酵鲜（味噌腐乳豆豉，豆制品）。</div>'+
+      '<div class="k" style="margin-top:13px;font-weight:750;color:var(--ink2);">下厨房上被反复用的三个做法</div>'+
+      '<div style="font-size:12.5px;color:var(--ink2);margin-top:5px;line-height:1.85;">'+
+      '· <b>卤牛肉切片分装冻</b>——炖块复热是外老内冷，切片均匀得多<br>'+
+      '· <b>蛋液加淀粉水</b>再下锅——滑蛋嫩的关键，比加水管用<br>'+
+      '· <b>孜然杏鲍菇</b>：撕条小火炒干再撒孜然——纯素配菜也能很香，不怕冻</div>'+
+      '<div class="note">这三条已写进对应菜的做法里。下厨房的爆款多数靠蚝油和鸡精提味，你两样都不能用，只取技巧不取调料。</div>';
+    var h='';
+    MENU.forEach(function(m,i){
+      h+='<div class="mrow" data-how="'+i+'" style="padding:13px 2px;">'+
+        '<div style="flex:1;"><div style="font-size:14.5px;font-weight:750;">'+m.o[S.menu[i]]+'</div>'+
+        '<div style="font-size:11.5px;color:var(--ink3);margin-top:1px;">'+((S.swap&&S.swap[i])?'参考库 · ':'')+m.meat+' · '+(catOf(i)==='S'?'14 天':'30 天')+' · 点开看做法</div></div>'+
+        '<button class="btn" data-sw="'+i+'" style="padding:7px 13px;font-size:12.5px;color:var(--g);">换</button></div>';
+    });
+    $('menuList').innerHTML=h;
+  }
+
+  /* ---------- 备餐 ---------- */
+  function renderCook(){
+    renderNext(); renderCookPlan(); renderCookPlan();
+    var tot=STEPS.length, dn=0;
+    STEPS.forEach(function(s,i){ if(S.done[i]) dn++; });
+    var pct=Math.round(dn/tot*100);
+    $('cookPct').textContent=pct+'%';
+    $('cookBar').style.width=pct+'%';
+    $('cookSum').textContent='已完成 '+dn+' / '+tot+' 步';
+    var last='', h='';
+    STEPS.forEach(function(s,i){
+      if(s.g!==last){
+        last=s.g;
+        h+='<div class="sec" style="margin:16px 3px 8px;">'+s.g+'</div>';
+      }
+      h+='<div class="step'+(S.done[i]?' dn':'')+'" data-stp="'+i+'"><div class="bx"></div>'+
+         '<div><div class="t">'+s.n+'</div><div class="m">'+s.m+'</div></div></div>';
+    });
+    $('cookBody').innerHTML=h;
+
+    var ra=readiness(), wk=weekBoxes();
+    var est=intake();
+    var inv=S.inv;
+    var ic='';
+    if(inv&&inv.done){
+      ic='<div class="row between"><div class="k" style="font-weight:750;color:var(--ink2);">上轮结转</div><span class="tag t-g">已并入</span></div>'+
+         '<div style="font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.75;">剩 <b>'+inv.box+' 盒</b>未吃 → 本轮少做 '+inv.box+' 盒'+
+         '<br>'+(inv.names&&inv.names.length?('耐存食材还有：'+inv.names.join('、')+' → 采购已扣减'):'耐存食材都吃完了')+
+         '<br>'+(inv.added&&inv.added.length?('新增：'+inv.added.join('、')+' → 已算进采购'):'这轮没有新增食材')+'</div>'+
+         '<button class="btn wide" id="reInv" style="margin-top:9px;">重新清点</button>';
+    }else{
+      ic='<div class="row between"><div class="k" style="font-weight:750;color:var(--ink2);">备餐前清点</div><span class="tag '+(est.over>0?'t-r':'t-a')+'">'+(est.over>0?'已超吃':'还剩 '+R(est.leftBox,1)+' 盒')+'</span></div>'+
+         '<div style="font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.75;">'+invLine(est)+'</div>'+
+         '<div style="font-size:12.5px;color:var(--ink3);margin-top:5px;line-height:1.6;">只需要补两件事：改剩盒数、勾有没有新买的。</div>'+
+         (S.invWant?'<div style="font-size:12.5px;margin-top:7px;line-height:1.65;"><b style="color:var(--b);">想做：</b>'+S.invWant+'</div>':'')+
+         (S.invHave?'<div style="font-size:12.5px;margin-top:4px;line-height:1.65;"><b style="color:var(--g);">已有：</b>'+S.invHave+'</div>':'')+
+         '<button class="btn primary wide" id="doInv" style="margin-top:9px;">补两句就完成</button>';
+    }
+    $('invCard').innerHTML=ic;
+  }
+
+  /* ---------- 食材库 ---------- */
+  function renderLib(){
+    var g=[['p','蛋白质'],['v','蔬菜'],['s','主食']];
+    $('libBox').innerHTML=g.map(function(x){
+      var arr=(S.lib&&S.lib[x[0]])||[];
+      return '<div style="margin:9px 0 3px;font-size:11px;font-weight:750;color:var(--ink3);">'+x[1]+'</div>'+
+        '<div class="seg">'+(arr.length?arr.map(function(n,i){
+          return '<button class="sb" data-lib="'+x[0]+'-'+i+'" style="font-size:12px;padding:6px 10px;color:var(--ink2);">'+
+            esc(n)+'<span style="opacity:.4;margin-left:3px;">×</span></button>';
+        }).join(''):'<span class="note" style="margin:0;">空</span>')+'</div>';
+    }).join('');
+  }
+
+  /* ---------- 电器解锁 ---------- */
+  var UNLOCK=[
+    {n:'椒盐烤排骨', by:'fryer', need:'空气炸锅', why:'190℃ 18 分钟，不起油锅'},
+    {n:'柠檬烤巴沙鱼', by:'fryer', need:'空气炸锅', why:'200℃ 12 分钟，不用翻面'},
+    {n:'烤南瓜块（当配菜）', by:'fryer', need:'空气炸锅', why:'180℃ 15 分钟，和米饭同步好'},
+    {n:'番茄牛腩（40 分钟）', by:'epc', need:'电高压锅', why:'压 35 分钟顶炖 90 分钟'},
+    {n:'牛肉粒焖饭', by:'rice', need:'电饭煲', why:'米和肉一锅出，少洗一个锅'},
+    {n:'无奶全麦面包（早餐）', by:'bread', need:'面包机', why:'外头的都有奶和糖，自己做能控'},
+    {n:'烤杂蔬盘（彩椒+西葫芦+洋葱）', by:'oven', need:'烤箱', why:'一次烤三样，配什么主菜都行'}
+  ];
+  /* ---------- 备菜方案（按当前参数实算） ---------- */
+  function cookNums(){
+    var mix={牛:0,猪:0,鱼:0,虾:0};
+    SCHED.forEach(function(x){
+      var mt=MENU[x.k].meat;
+      if(mt.indexOf('牛')===0) mix.牛++;
+      else if(mt.indexOf('猪')===0) mix.猪++;
+      else if(mt.indexOf('虾')>=0) mix.虾++;
+      else mix.鱼++;
+    });
+    var tot=mix.牛+mix.猪+mix.鱼+mix.虾;
+    var rows=[], S2={牛:0,猪:0,鱼:0,虾:0,rice:0,veg:0,meals:0};
+    S.people.forEach(function(p){
+      var c={n:0,d:0};
+      for(var w=0;w<2;w++)for(var d=0;d<7;d++)for(var m=0;m<2;m++){
+        if(homeOf(w+'-'+d+'-'+m).indexOf(p.id)>=0){ if(m===0)c.n++; else c.d++; }
+      }
+      var meals=c.n+c.d;
+      if(!meals) return;
+      var q=planOf(p);
+      var mr=(q.noon.mr+q.night.mr)/2, mf=(q.noon.mf+q.night.mf)/2;
+      var rr=(q.noon.rr+q.night.rr)/2, vr=(q.noon.vr+q.night.vr)/2;
+      var o={name:p.name,meals:meals,noon:c.n,night:c.d,mr:mr,mf:mf,vol:q.noon.vol,
+        牛:meals*mix.牛/tot*mr, 猪:meals*mix.猪/tot*mr,
+        鱼:meals*mix.鱼/tot*mf, 虾:meals*mix.虾/tot*mf,
+        rice:meals*rr, veg:meals*vr,
+        bags:Math.ceil((meals*mix.牛/tot+meals*mix.猪/tot+meals*mix.鱼/tot+meals*mix.虾/tot))
+      };
+      rows.push(o);
+      S2.牛+=o.牛; S2.猪+=o.猪; S2.鱼+=o.鱼; S2.虾+=o.虾;
+      S2.rice+=o.rice; S2.veg+=o.veg; S2.meals+=meals;
+    });
+    return {rows:rows,sum:S2,mix:mix};
+  }
+  function renderCookPlan(){
+    var d=cookNums(), a=S.appl||{};
+    var sm=d.sum;
+    var meatKg=((sm.牛+sm.猪+sm.鱼+sm.虾)/1000);
+    if(!S.planOpen){
+      $('planCard').innerHTML=
+        '<div class="row between"><div class="k" style="font-weight:750;color:var(--ink2);">备菜方案</div>'+
+        '<span class="tag t-o">按你的参数算</span></div>'+
+        '<div style="font-size:12.5px;color:var(--ink2);margin-top:6px;line-height:1.7;">'+
+        '蛋白 <b>'+R(meatKg,2)+' kg</b> · 米 <b>'+R(sm.rice/1000,1)+' kg</b> · 菜 <b>'+R(sm.veg/1000,1)+' kg</b>，共 <b>'+sm.meals+'</b> 盒。'+
+        '<br>点开看每人分几袋、三段式怎么排。</div>'+
+        '<button class="btn primary wide" id="planOpen" style="margin-top:10px;">生成备菜方案</button>';
+      return;
+    }
+    var h='<div class="row between"><div class="k" style="font-weight:750;color:var(--ink2);">备菜方案</div>'+
+      '<span class="tag t-g">'+sm.meals+' 盒</span></div>';
+
+    h+='<div class="k" style="margin-top:12px;font-weight:750;">采购</div>';
+    h+='<div style="font-size:13px;line-height:1.85;margin-top:4px;">'+
+      '牛 '+R(sm.牛/1000,2)+' kg　猪 '+R(sm.猪/1000,2)+' kg<br>'+
+      '鱼 '+R(sm.鱼/1000,2)+' kg　虾 '+R(sm.虾/1000,2)+' kg<br>'+
+      '米 '+R(sm.rice/1000,1)+' kg（白 '+R(sm.rice*0.7/1000,1)+' + 糙/藜麦 '+R(sm.rice*0.3/1000,1)+'）<br>'+
+      '蔬菜 '+R(sm.veg/1000,1)+' kg　鸡蛋约 '+Math.round(28+sm.meals*0.15)+' 个</div>';
+    h+='<div class="note">鱼虾按 18% 蛋白算，比牛猪要多 16% 的量 —— 买的时候别按肉的克数砍。</div>';
+
+    h+='<div class="k" style="margin-top:14px;font-weight:750;">分装</div>';
+    d.rows.forEach(function(r){
+      h+='<div style="font-size:13px;line-height:1.8;margin-top:3px;">'+
+        esc(r.name)+'：肉 <b>'+Math.round(r.mr)+'g/袋</b>，约 <b>'+r.bags+' 袋</b>；盒 '+r.vol+'ml</div>';
+    });
+    h+='<div class="note">按 110g 一份压薄冻会更好解冻；这里给的是你实际单餐量。分袋时标日期。</div>';
+
+    h+='<div class="k" style="margin-top:14px;font-weight:750;">调料（全部菜共用这么多，别漏买）</div>';
+    var SP=['生抽','老抽','盐','糖','淀粉','油','醋','料酒','白胡椒','黑胡椒','香菇粉','孜然','八角','桂皮','香叶','陈皮','山楂','姜','蒜','葱'];
+    var sp={};
+    HOW.forEach(function(x){
+      (x.ing||'').split('·').forEach(function(p){
+        for(var k=0;k<SP.length;k++){ if(p.indexOf(SP[k])>=0){ sp[SP[k]]=1; break; } }
+      });
+    });
+    h+='<div class="seg" style="margin-top:6px;">'+Object.keys(sp).map(function(x){
+      return '<span style="font-size:12px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;color:var(--ink2);background:#fff;font-weight:650;">'+x+'</span>';
+    }).join('')+'</div>';
+    h+='<div class="note">按 12 道菜的量备。耗材按盒数算：生抽约 '+Math.round(sm.meals*3)+'ml、淀粉约 '+Math.round(sm.meals*3)+'g、油约 '+Math.round(sm.meals*6)+'g。</div>';
+
+    h+='<div class="k" style="margin-top:14px;font-weight:750;">每道菜的配菜（买的时候按这个对）</div>';
+    HOW.forEach(function(x,i){
+      if(i>=11) return;
+      var parts=(x.ing||'').split('·').slice(1);
+      var side=parts.filter(function(p){
+        for(var k=0;k<SP.length;k++){ if(p.indexOf(SP[k])>=0) return false; }
+        return true;
+      }).map(function(s){ return s.trim(); });
+      if(!side.length) return;
+      h+='<div style="font-size:12px;line-height:1.7;margin-top:3px;"><b>'+esc(MENU[i].o[S.menu[i]||0])+'</b> → '+esc(side.join(' · '))+'</div>';
+    });
+
+    h+='<div class="k" style="margin-top:14px;font-weight:750;">三段式</div>';
+    var segs=[
+      ['周五晚 · 45 分','只分装不动火','肉按上面的克数分袋压平、当天用的腌上、盒子贴标签摆台面'],
+      ['周六 · 3 小时','煮饭 + 炖 + 蒸 + 焯','米下锅（分两锅）；牛腱焯水后'+(a.epc>=1?'电高压锅 35 分钟':'小火 90 分钟')+'；'+(a.rice>=1?'':'')+'蒸南瓜山药、蒸肉饼；四季豆焯透'],
+      ['周日 · 3.5 小时','炒 + 煎 + 装盒','4 锅炒菜由淡到重；'+(a.fryer>=1?'巴沙鱼改空气炸锅 200℃ 12 分钟':'煎巴沙鱼')+'；滑蛋放最后；装齐 '+sm.meals+' 盒']
+    ];
+    segs.forEach(function(x){
+      h+='<div style="margin-top:7px;padding:9px 11px;background:#fafbfc;border:1px solid var(--line);border-radius:11px;">'+
+        '<div style="font-size:12.5px;font-weight:750;">'+x[0]+' <span style="color:var(--ink3);font-weight:600;">'+x[1]+'</span></div>'+
+        '<div style="font-size:12px;color:var(--ink2);line-height:1.65;margin-top:2px;">'+x[2]+'</div></div>';
+    });
+    h+='<button class="btn wide" id="planClose" style="margin-top:11px;">收起</button>';
+    $('planCard').innerHTML=h;
+  }
+  function renderNext(){
+    var ra=readiness(), wk=weekBoxes(), est=intake();
+    var prep=dayOfDate(new Date()).prep;
+    var nx=new Date(prep); nx.setDate(nx.getDate()+7);
+    var total=Math.round(wk*ra.pMax);
+    var cut=Math.max(0,Math.round(est.leftBox));
+    var h='<div class="row between"><div class="k" style="font-weight:750;color:var(--ink2);">下一轮</div>'+
+      '<span class="tag t-b">'+(nx.getMonth()+1)+' 月 '+nx.getDate()+' 日 '+WD[nx.getDay()]+'</span></div>';
+    h+='<div style="font-size:12.5px;color:var(--ink2);margin-top:6px;line-height:1.75;">计划 <b>'+total+' 盒</b>（'+ra.pMax+' 周 × '+R(wk,0)+' 盒/周）'+
+       (cut?'；上轮还剩 '+cut+' 盒 → 实做约 <b>'+Math.max(0,total-cut)+' 盒</b>':'')+'。</div>';
+
+    var g={};
+    MENU.forEach(function(m,i){
+      var key=m.meat.indexOf('牛')===0?'牛':(m.meat.indexOf('猪')===0?'猪':(m.meat.indexOf('虾')>=0?'蛋 · 虾':'鱼'));
+      (g[key]=g[key]||[]).push(m.o[S.menu[i]||0]);
+    });
+    h+='<div class="k" style="margin-top:12px;font-weight:700;">食谱抢先看</div>';
+    Object.keys(g).forEach(function(k){
+      h+='<div style="font-size:12.5px;line-height:1.8;margin-top:2px;"><b>'+k+'</b>　'+g[k].join(' / ')+'</div>';
+    });
+
+    var un=UNLOCK.filter(function(x){ return ((S.appl||{})[x.by]||0)>=1; });
+    if(un.length){
+      h+='<div class="k" style="margin-top:13px;font-weight:700;color:var(--o);">你的电器能加这些</div>';
+      un.forEach(function(x){
+        h+='<div style="font-size:12.5px;line-height:1.75;margin-top:3px;">· <b>'+x.n+'</b> <span style="color:var(--ink3);">'+x.need+' · '+x.why+'</span></div>';
+      });
+      h+='<button class="btn wide" id="unlockAdd" style="margin-top:10px;">写进「想做的菜」</button>';
+    }else{
+      h+='<div style="font-size:12px;color:var(--ink3);margin-top:11px;line-height:1.7;">去设置里勾上厨房电器，这里会多出几道能做的菜。</div>';
+    }
+    $('nextCard').innerHTML=h;
+  }
+
+  /* ---------- 厨房电器 ---------- */
+  var APPL=[
+    {k:'bread', n:'面包机', t:1},
+    {k:'rice',  n:'电饭煲', t:1},
+    {k:'epc',   n:'电高压锅', t:1},
+    {k:'oven',  n:'烤箱', t:1},
+    {k:'fryer', n:'空气炸锅', t:1},
+    {k:'micro', n:'微波炉', t:1},
+    {k:'pc',    n:'高压锅（明火）', t:0}
+  ];
+  function renderAppl(){
+    var a=S.appl||{};
+    $('applList').innerHTML=APPL.map(function(x){
+      var v=a[x.k]||0;
+      var opts=x.t?[[0,'无'],[1,'有，不能预约'],[2,'有，能预约']]:[[0,'无'],[1,'有']];
+      return '<div style="padding:10px 0;border-bottom:1px solid var(--line2);">'+
+        '<div style="font-size:13px;font-weight:700;margin-bottom:7px;">'+x.n+'</div>'+
+        '<div class="seg">'+opts.map(function(o){
+          return '<button class="sb'+(v===o[0]?' on':'')+'" data-appl="'+x.k+'" data-apv="'+o[0]+'" style="font-size:11.5px;padding:7px 10px;">'+o[1]+'</button>';
+        }).join('')+'</div></div>';
+    }).join('');
+  }
+  /* 早餐不用盒，但前一晚得动手 */
+  function breakPlan(){
+    var a=S.appl||{};
+    var eve=[], morn=[];
+    if(a.bread===2) eve.push('面包机投料，完成时间设到明早起床前 15 分钟');
+    if(a.bread===1) eve.push('面包机现在就开始烤 —— 它要两个半小时，早上现烤绝对来不及');
+    if(a.rice===2) eve.push('电饭煲淘米加水，预约到明早');
+    if(a.epc===2) eve.push('电高压锅放杂粮和水，预约到明早');
+    if(a.oven===2) eve.push('烤箱放面包片/红薯，预约');
+    if(!(a.bread===2)&&!(a.rice===2)&&!(a.epc===2)){
+      if(a.bread===1||a.rice===1||a.epc===1){
+        eve.push('没有能预约的，今晚先做主食：一锅杂粮粥能放 3 天，或一次蒸 4 个玉米／红薯');
+      }else{
+        eve.push('今晚蒸 4 个红薯或玉米，凉了冷藏，能顶三天早餐主食');
+      }
+    }
+    morn.push('煮 2–3 个蛋，水开 6 分钟，捞出过凉水（一次煮几天的量）');
+    if(a.fryer) morn.push('红薯空气炸锅 180℃ 8 分钟回热，比微波好');
+    if(a.micro) morn.push('包子／玉米微波 1 分钟，盖个盘子防干');
+    morn.push('拿 1 个猕猴桃或橙子 —— 早上吃维生素 C，铁吸收才跟得上');
+    return {eve:eve,morn:morn};
+  }
+  function breakDish(){
+    var a=S.appl||{};
+    var st=(a.bread>=1)?'面包':((a.rice>=1||a.epc>=1)?'杂粮粥':'蒸红薯或玉米');
+    return '煮蛋 2 个 + '+st+' + 猕猴桃';
+  }
+  function openHow(k){
+    var sw=(k!=='b'&&S.swap)?S.swap[k]:null;
+    if(sw&&LIBHOW[sw]){ openLibHow(sw); return; }
+    var d=(k==='b')?HOW[11]:HOW[k];
+    if(!d){ toast('这道还没写做法'); return; }
+    var nm=(k==='b')?'早餐组合':dishName(k);
+    var h='<div class="sh"><b>'+esc(nm)+'</b><button class="sx" data-x>×</button></div>';
+    h+='<div class="k" style="font-weight:750;">配料（1 人份）</div>';
+    h+='<div style="font-size:12.5px;line-height:1.75;margin-top:5px;color:var(--ink2);">'+esc(d.ing)+'</div>';
+    if(UM[k]) h+='<div style="font-size:11.5px;color:var(--g);margin-top:7px;font-weight:700;">提鲜靠：'+UM[k]+'</div>';
+    h+='<div class="k" style="margin-top:15px;font-weight:750;">做法</div>';
+    h+='<ol style="margin:7px 0 0;padding-left:20px;font-size:13px;line-height:1.85;">'+
+      d.cook.map(function(x){ return '<li style="margin-bottom:5px;">'+esc(x)+'</li>'; }).join('')+'</ol>';
+    if(k!=='b' && S.menu[k]>0){
+      h+='<div class="note">这是主菜的做法。你换成了备选，步骤完全一样，只换了部位或配菜。</div>';
+    }
+    h+='<div class="k" style="margin-top:15px;font-weight:750;">复热</div>';
+    h+='<div class="inf" style="margin-top:6px;font-size:12.5px;line-height:1.7;">'+esc(d.re)+'</div>';
+    $('sheetInner').innerHTML=h; $('sheet').classList.add('on');
+  }
+  function renderBreak(){
+    var b=breakPlan();
+    $('breakCard').innerHTML=
+      '<div class="row between"><div class="k" style="font-weight:750;color:var(--ink2);">早餐 · 不用盒</div>'+
+      '<span class="tag t-a">5 分钟组合</span></div>'+
+      '<div style="font-size:12.5px;color:var(--ink3);margin-top:4px;line-height:1.6;">1 蛋 + 1 主食 + 1 水果。不进冷冻，靠电器和前一晚省事。</div>'+
+      '<div class="k" style="margin-top:11px;font-weight:700;">今晚</div>'+
+      '<div style="font-size:13px;line-height:1.75;margin-top:3px;">'+b.eve.map(function(x){return '· '+x;}).join('<br>')+'</div>'+
+      '<div class="k" style="margin-top:11px;font-weight:700;">明早</div>'+
+      '<div style="font-size:13px;line-height:1.75;margin-top:3px;">'+b.morn.map(function(x){return '· '+x;}).join('<br>')+'</div>';
+  }
+
+  /* ---------- 设置 ---------- */
+  function renderPeople(){
+    $('peopleList').innerHTML=S.people.map(function(p,i){
+      var q=planOf(p);
+      return '<div class="person" data-pid="'+p.id+'">'+
+        '<div class="av" style="background:'+AV[i%AV.length]+'">'+(p.name||'?').slice(0,1)+'</div>'+
+        '<div class="pi"><div class="pn">'+p.name+'</div><div class="pd2">'+(p.sex==='f'?'女':'男')+' · '+
+        p.age+'岁 · '+p.h+'cm · '+p.w+'kg · '+q.route+' · '+q.noon.vol+'ml</div></div>'+
+        '<div class="arw">›</div></div>';
+    }).join('');
+    $('addPerson').style.display=S.people.length>=6?'none':'block';
+  }
+  function renderSet(){
+    renderPeople(); renderLib(); renderAppl();
+    var tones=[['A','调料优先'],['B','天然优先'],['C','兼并'],['D','极简']];
+    $('toneSeg').innerHTML=tones.map(function(t){
+      return '<button class="sb'+(S.tone===t[0]?' on':'')+'" data-tone="'+t[0]+'">'+t[1]+'</button>';
+    }).join('');
+    $('toneNote').textContent=S.tone==='B'?'默认：香菇粉+番茄+洋葱补鲜，钠约调料优先档的 45%。减酱油不等于减鲜。':'档位越靠右，天然食材占比越高、钠越低；B 是减盐首选。';
+    $('vCap').textContent=S.cap.toFixed(1); $('vSegs').textContent=S.segs;
+    $('vFrzL').textContent=S.frzL; $('vFrzN').textContent=S.frzN;
+    $('coldSeg').innerHTML=[0,1,2].map(function(n){
+      return '<button class="sb'+(S.cold===n?' on':'')+'" data-cold="'+n+'">'+n+' 天'+(n===2?'（上限）':'')+'</button>';
+    }).join('');
+    $('prepSeg').innerHTML=[1,2,3,4,5,6,0].map(function(n){
+      return '<button class="sb'+(S.prep===n?' on':'')+'" data-prep="'+n+'">'+WD[n].replace('周','')+'</button>';
+    }).join('');
+  }
+
+  function renderAll(){ renderToday(); renderPlan(); renderMenu(); renderCook(); renderSet(); save(); }
+
+  /* ---------- 路由 ---------- */
+  var curTab='today';
+  function go(t){
+    curTab=t;
+    ['today','plan','album','menu','cook'].forEach(function(x){ $('v-'+x).classList.toggle('on',x===t); });
+    var vs=$('v-set'); if(vs) vs.classList.remove('on');
+    document.querySelectorAll('.tb').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
+    var map={today:'今天',plan:'计划',album:'记录',menu:'菜单',cook:'备餐'};
+    $('ttl').textContent=map[t]||'今天';
+    var g=$('gear'); g.textContent='设置'; g.classList.remove('done');
+    if(t==='album') renderAlbum();
+    if(t==='cook') renderCook();
+    if(t==='plan') renderPlan();
+    if(t==='menu') renderMenu();
+    if(t==='today') renderToday();
+    window.scrollTo(0,0);
+  }
+  function openSet(){
+    ['today','plan','menu','cook','album'].forEach(function(x){ $('v-'+x).classList.remove('on'); });
+    $('v-set').classList.add('on');
+    $('ttl').textContent='设置';
+    $('hsub').textContent=S.people.length+' 人 · 最多 6 人';
+    var g=$('gear'); g.textContent='完成'; g.classList.add('done');
+    document.querySelectorAll('.tb').forEach(function(b){ b.classList.remove('on'); });
+    renderSet();
+    window.scrollTo(0,0);
+  }
+
+  document.querySelector('.tabbar').addEventListener('click',function(e){
+    var b=e.target.closest('[data-t]'); if(b) go(b.getAttribute('data-t'));
+  });
+  $('gear').addEventListener('click',function(){
+    if($('v-set').classList.contains('on')){ go(curTab); } else openSet();
+  });
+  $('setDone').addEventListener('click',function(){ go('today'); });
+  $('libAdd').addEventListener('click',function(){
+    var v=($('libNew').value||'').trim();
+    if(!v) return;
+    var cat=$('libCat').value;
+    S.lib=S.lib||{p:[],v:[],s:[]};
+    S.lib[cat]=S.lib[cat]||[];
+    if(S.lib[cat].indexOf(v)<0) S.lib[cat].push(v);
+    $('libNew').value='';
+    renderSet(); save(); toast('已加入「'+v+'」');
+  });
+  $('gotoSet').addEventListener('click',function(){ openSet(); });
+
+  document.addEventListener('click',function(e){
+    var b;
+    if((b=e.target.closest('[data-pg]'))){
+      var pk=b.getAttribute('data-pg');
+      if(PKEYS[pk]) openVwr(pk); else pickPhoto(pk);
+      return;
+    }
+    if((b=e.target.closest('[data-how]')) && !e.target.closest('[data-sw]')){ openHow(b.getAttribute('data-how')); return; }
+    if((b=e.target.closest('[data-day]'))){
+      selDate=new Date(b.getAttribute('data-day')+'T00:00:00'); renderToday(); return;
+    }
+    if((b=e.target.closest('[data-ck]'))){
+      var ds=dstr(selDate), t=b.getAttribute('data-ck');
+      var c=S.ck[ds]||{};
+      c[t]=ckNext(c[t]||0); S.ck[ds]=c;
+      b.classList.add('pop'); setTimeout(function(){b.classList.remove('pop');},330);
+      renderToday(); save();
+      if(c[t]===4) openShort(ds,t);
+      return;
+    }
+    if((b=e.target.closest('[data-lib]'))){
+      var lp=b.getAttribute('data-lib').split('-');
+      var arr=S.lib&&S.lib[lp[0]];
+      if(arr){ arr.splice(parseInt(lp[1],10),1); renderSet(); save(); }
+      return;
+    }
+    if(e.target.closest('#libOpen')){ S.libOpen=true; renderLibRef(); return; }
+    if(e.target.closest('#libClose')){ S.libOpen=false; renderLibRef(); return; }
+    if(e.target.closest('#autoMenu')){ autoMenu(); return; }
+    if((b=e.target.closest('[data-libadd]'))){
+      var wn=b.getAttribute('data-libadd');
+      if(LIBHOW[wn]){ openLibHow(wn); return; }
+      var cur=(S.invWant||'').trim();
+      if(cur.indexOf(wn)<0) S.invWant=(cur?cur+'；':'')+wn;
+      save(); toast('已写进想做的菜');
+      return;
+    }
+    if(e.target.closest('#planOpen')){ S.planOpen=true; renderCookPlan(); return; }
+    if(e.target.closest('#planClose')){ S.planOpen=false; renderCookPlan(); return; }
+    if(e.target.closest('#unlockAdd')){
+      var un=UNLOCK.filter(function(x){ return ((S.appl||{})[x.by]||0)>=1; }).map(function(x){ return x.n; });
+      var cw=(S.invWant||'').trim();
+      S.invWant=(cw?cw+'；':'')+un.join('、');
+      renderCook(); save(); toast('已写进想做的菜');
+      return;
+    }
+    if((b=e.target.closest('[data-appl]'))){
+      S.appl=S.appl||{};
+      S.appl[b.getAttribute('data-appl')]=parseInt(b.getAttribute('data-apv'),10)||0;
+      renderSet(); renderBreak(); save(); return;
+    }
+    if((b=e.target.closest('[data-fm]'))){ S.fanMode=b.getAttribute('data-fm'); renderPlan(); save(); return; }
+    if(e.target.closest('[data-fwall]')){
+      var allIds=S.people.map(function(p){return p.id;});
+      for(var fw=0;fw<2;fw++)for(var fd=0;fd<7;fd++)for(var fm=0;fm<2;fm++){
+        var fk=fw+'-'+fd+'-'+fm;
+        if(homeOf(fk).length) S.home[fk]=allIds.slice();
+      }
+      renderPlan(); save(); return;
+    }
+    if((b=e.target.closest('[data-fw]'))){ S.fanWho=b.getAttribute('data-fw'); renderPlan(); save(); return; }
+    if((b=e.target.closest('[data-hk]'))){
+      var hk=b.getAttribute('data-hk'), ids=homeOf(hk).slice(), curp=curFanPerson();
+      if(curp){
+        var ix=ids.indexOf(curp);
+        if(ix>=0) ids.splice(ix,1); else ids.push(curp);
+      }else{
+        ids = ids.length ? [] : S.people.map(function(p){return p.id;});
+      }
+      S.home[hk]=ids; renderPlan(); save(); return;
+    }
+    if((b=e.target.closest('[data-cal]'))){
+      calSel=b.getAttribute('data-cal'); renderCal(); renderDayDetail(); return;
+    }
+    if((b=e.target.closest('#calPrev'))){
+      calM--; if(calM<0){calM=11;calY--;} renderCal(); return;
+    }
+    if((b=e.target.closest('#calNext'))){
+      calM++; if(calM>11){calM=0;calY++;} renderCal(); return;
+    }
+    if((b=e.target.closest('[data-stp]'))){
+      var i=b.getAttribute('data-stp'); S.done[i]=!S.done[i];
+      renderCook(); save(); return;
+    }
+    if((b=e.target.closest('[data-sw]'))){ openSwap(parseInt(b.getAttribute('data-sw'),10)); return; }
+    if((b=e.target.closest('[data-tone]'))){ S.tone=b.getAttribute('data-tone'); renderSet(); save(); return; }
+    if((b=e.target.closest('[data-cold]'))){ S.cold=parseInt(b.getAttribute('data-cold'),10); renderSet(); renderPlan(); save(); return; }
+    if((b=e.target.closest('[data-prep]'))){ S.prep=parseInt(b.getAttribute('data-prep'),10); renderSet(); renderToday(); save(); return; }
+    if((b=e.target.closest('[data-st]'))){
+      var f=b.getAttribute('data-st'), dv=parseFloat(b.getAttribute('data-d'));
+      if(f==='frzL') S.frzL=Math.max(30,Math.min(600,S.frzL+dv));
+      if(f==='frzN') S.frzN=Math.max(1,Math.min(20,S.frzN+dv));
+      if(f==='cap') S.cap=Math.max(1,Math.min(8,+(S.cap+dv).toFixed(1)));
+      if(f==='segs') S.segs=Math.max(1,Math.min(4,S.segs+dv));
+      renderSet(); renderPlan(); renderCook(); save(); return;
+    }
+    if((b=e.target.closest('[data-pid]'))){ openPerson(b.getAttribute('data-pid')); return; }
+    if((b=e.target.closest('#addPerson'))){ addPerson(); return; }
+    if((b=e.target.closest('#doInv'))||(b=e.target.closest('#reInv'))){ openInv(); return; }
+  });
+
+  /* swap */
+  function openSwap(mi){
+    var m=MENU[mi], sw=S.swap&&S.swap[mi];
+    var h='<div class="sh"><b>换成哪道</b><button class="sx" data-x>×</button></div>';
+    h+='<div class="note" style="margin:0 0 6px;">这道现在：'+m.meat+' · '+(catOf(mi)==='S'?'14 天':'30 天')+'</div>';
+    m.o.forEach(function(n,j){
+      h+='<div class="opt'+((!sw&&S.menu[mi]===j)?' now':'')+'" data-pick="'+mi+'-'+j+'"><div class="t">'+n+
+        (j===0?' <span style="font-size:11px;color:var(--ink3);">（原版）</span>':'')+'</div><div class="ckx">✓</div></div>';
+    });
+    var cand=libFor(mi);
+    if(cand.length){
+      h+='<div class="note" style="margin:14px 0 6px;font-weight:750;color:var(--o);">从参考库换（做法和保质期一起换）</div>';
+      cand.forEach(function(x){
+        h+='<div class="opt'+(sw===x.n?' now':'')+'" data-picklib="'+mi+'|'+esc(x.n)+'"><div class="t">'+esc(x.n)+
+          ' <span style="font-size:11px;color:var(--ink3);">'+esc(x.c)+' · '+(LIB_CAT[x.n]==='S'?'14 天':'30 天')+'</span></div><div class="ckx">✓</div></div>';
+      });
+    }
+    if(sw) h+='<button class="btn wide" data-unswap="'+mi+'" style="margin-top:12px;">恢复本来那道</button>';
+    $('sheetInner').innerHTML=h; $('sheet').classList.add('on');
+  }
+  $('sheet').addEventListener('click',function(e){
+    var p=e.target.closest('[data-pick]');
+    if(p){
+      var v=p.getAttribute('data-pick').split('-');
+      S.menu[parseInt(v[0],10)]=parseInt(v[1],10);
+      if(S.swap) delete S.swap[parseInt(v[0],10)];
+      $('sheet').classList.remove('on'); renderMenu(); renderToday(); renderPlan(); save();
+      return;
+    }
+    var pl=e.target.closest('[data-picklib]');
+    if(pl){
+      var q=pl.getAttribute('data-picklib').split('|');
+      S.swap=S.swap||{}; S.swap[parseInt(q[0],10)]=q.slice(1).join('|');
+      $('sheet').classList.remove('on'); renderMenu(); renderToday(); renderPlan(); save();
+      return;
+    }
+    var us=e.target.closest('[data-unswap]');
+    if(us){
+      if(S.swap) delete S.swap[parseInt(us.getAttribute('data-unswap'),10)];
+      $('sheet').classList.remove('on'); renderMenu(); renderToday(); renderPlan(); save();
+      return;
+    }
+    if(e.target.closest('[data-x]')||e.target.id==='sheet'){ $('sheet').classList.remove('on'); }
+  });
+
+  /* person */
+  function addPerson(){
+    if(S.people.length>=6) return;
+    var p=mkPerson('成员'+(S.people.length+1),'m',35,172,70,0,['keep'],['none']);
+    S.people.push(p); renderPeople(); renderToday(); renderPlan(); save();
+    openPerson(p.id);
+  }
+  function openPerson(id){
+    var idx=S.people.findIndex(function(x){return x.id===id;});
+    if(idx<0) return;
+    var p=S.people[idx];
+    var h='<div class="sh"><b>'+p.name+'</b><button class="sx" data-x>×</button></div>';
+    h+='<div style="padding:10px 0 4px;"><div class="k" style="margin-bottom:6px;font-weight:700;">名字</div>'+
+       '<input id="pname" value="'+p.name.replace(/"/g,'&quot;')+'" style="width:100%;font-family:inherit;font-size:15px;'+
+       'padding:11px 13px;border:1px solid var(--line);border-radius:11px;color:var(--ink);background:#fafbfc;"></div>';
+    h+='<div style="padding:8px 0;"><div class="k" style="margin-bottom:6px;font-weight:700;">性别</div><div class="seg">'+
+       '<button class="sb'+(p.sex==='f'?' on':'')+'" data-pp="sex-f">女</button>'+
+       '<button class="sb'+(p.sex==='m'?' on':'')+'" data-pp="sex-m">男</button></div></div>';
+    function stepRow(f,lab,dv,unit){
+      return '<div class="row between" style="padding:9px 0;border-bottom:1px solid var(--line2);">'+
+        '<span style="font-size:13.5px;font-weight:650;">'+lab+'</span>'+
+        '<div class="row" style="gap:7px;"><div class="stepper"><button data-pp="'+f+'" data-pd="'+(-dv)+'">−</button>'+
+        '<div class="val" id="pv-'+f+'">'+p[f]+'</div><button data-pp="'+f+'" data-pd="'+dv+'">+</button></div>'+
+        '<span class="k">'+unit+'</span></div></div>';
+    }
+    h+=stepRow('age','年龄',1,'岁');
+    h+=stepRow('h','身高',1,'cm');
+    h+=stepRow('w','体重',0.5,'kg');
+    h+=stepRow('bf','体脂（0=自动估）',0.5,'%');
+    h+='<div style="padding:9px 0;border-bottom:1px solid var(--line2);"><div class="k" style="margin-bottom:6px;font-weight:700;">日常工作</div><div class="seg">'+
+       [['1.2','久坐'],['1.28','久坐+遛狗'],['1.35','常走动'],['1.45','体力活']].map(function(x){
+         return '<button class="sb'+(String(p.day)===x[0]?' on':'')+'" data-pp="day-'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div></div>';
+    h+='<div style="padding:9px 0;border-bottom:1px solid var(--line2);"><div class="k" style="margin-bottom:6px;font-weight:700;">每周运动</div><div class="seg">'+
+       [['0','0 次'],['1','1–2'],['2','3–4'],['3','5+']].map(function(x){
+         return '<button class="sb'+(p.freq===parseInt(x[0],10)?' on':'')+'" data-pp="freq-'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div></div>';
+    h+='<div style="padding:9px 0;border-bottom:1px solid var(--line2);"><div class="k" style="margin-bottom:6px;font-weight:700;">运动强度</div><div class="seg">'+
+       [['0.85','轻'],['1','中'],['1.15','强']].map(function(x){
+         return '<button class="sb'+(String(p.int)===x[0]?' on':'')+'" data-pp="int-'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div></div>';
+    h+='<div style="padding:9px 0;"><div class="k" style="margin-bottom:6px;font-weight:700;">目标（可多选）</div><div class="seg">'+
+       [['cut','减脂'],['gain','增肌'],['keep','维持']].map(function(x){
+         return '<button class="sb'+(p.goal.indexOf(x[0])>=0?' on':'')+'" data-pp="goal-'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div></div>';
+    h+='<div class="row" style="gap:9px;margin-top:6px;">'+
+       '<button class="btn" data-del="'+p.id+'" style="color:var(--r);flex:1;">删除成员</button>'+
+       '<button class="btn primary" data-savep="'+p.id+'" style="flex:2;">保存</button></div>';
+    $('sheetInner').innerHTML=h; $('sheet').classList.add('on');
+  }
+  $('sheet').addEventListener('input',function(e){
+    if(e.target.id==='pname'){
+      var pid=$('sheetInner').querySelector('[data-savep]');
+      if(pid) pid.setAttribute('data-name',e.target.value);
+    }
+    if(e.target.id==='invWant') S.invWant=e.target.value;
+    if(e.target.id==='invHave') S.invHave=e.target.value;
+  });
+  $('sheet').addEventListener('click',function(e){
+    var b=e.target.closest('[data-pp]');
+    if(b){
+      var sp=$('sheetInner').querySelector('[data-savep]').getAttribute('data-savep');
+      var p=S.people.find(function(x){return x.id===sp;});
+      var q=b.getAttribute('data-pp').split('-');
+      if(q[0]==='sex') p.sex=q[1];
+      else if(q[0]==='goal'){
+        var arr=p.goal.slice();
+        if(q[1]==='keep') arr=['keep'];
+        else{
+          arr=arr.filter(function(x){return x!=='keep';});
+          var i=arr.indexOf(q[1]); if(i>=0) arr.splice(i,1); else arr.push(q[1]);
+          if(!arr.length) arr=['keep'];
+        }
+        p.goal=arr;
+      }
+      else if(q[0]==='day'||q[0]==='int') p[q[0]]=parseFloat(q[1]);
+      else if(q[0]==='freq') p.freq=parseInt(q[1],10);
+      else{
+        var dv=parseFloat(b.getAttribute('data-pd')), nv=p[q[0]]+dv;
+        if(q[0]==='age') nv=Math.round(Math.max(12,Math.min(90,nv)));
+        if(q[0]==='h') nv=Math.round(Math.max(120,Math.min(220,nv)));
+        if(q[0]==='w') nv=Math.max(30,Math.min(200,Math.round(nv*10)/10));
+        if(q[0]==='bf') nv=Math.max(0,Math.min(55,Math.round(nv*10)/10));
+        p[q[0]]=nv;
+        var el=$('pv-'+q[0]); if(el) el.textContent=nv;
+      }
+      openPerson(p.id); renderPeople(); renderToday(); renderPlan(); save(); return;
+    }
+    var sv=e.target.closest('[data-savep]');
+    if(sv){
+      var id=sv.getAttribute('data-savep');
+      var p2=S.people.find(function(x){return x.id===id;});
+      var nm=$('pname');
+      if(nm&&nm.value.trim()) p2.name=nm.value.trim();
+      $('sheet').classList.remove('on');
+      renderPeople(); renderToday(); renderPlan(); save(); return;
+    }
+    var del=e.target.closest('[data-del]');
+    if(del){
+      if(S.people.length<=1){ alert('至少保留 1 人'); return; }
+      S.people=S.people.filter(function(x){return x.id!==del.getAttribute('data-del');});
+      $('sheet').classList.remove('on');
+      renderPeople(); renderToday(); renderPlan(); save(); return;
+    }
+    if(e.target.closest('[data-x]')||e.target.id==='sheet'){ $('sheet').classList.remove('on'); }
+  });
+
+  /* inventory */
+  var ITEMS=[
+    {k:'meat',n:'冷冻生肉袋',unit:'袋'},
+    {k:'rice',n:'米饭 / 糙米',unit:''},
+    {k:'root',n:'根茎类（南瓜山药胡萝卜土豆）',unit:''},
+    {k:'egg',n:'鸡蛋',unit:'个'},
+    {k:'veg',n:'番茄 / 彩椒 / 西葫芦',unit:''},
+    {k:'fish',n:'冷冻鱼虾',unit:''}
+  ];
+  function openInv(){
+    var est=intake();
+    var cur=S.inv||{box:est.leftBox,items:{},added:[]};
+    if(cur.box==null) cur.box=est.leftBox;
+    if(!cur.added) cur.added=[];
+    var h='<div class="sh"><b>清点与结转</b><button class="sx" data-x>×</button></div>';
+
+    h+='<div class="ok" style="margin-bottom:12px;font-size:12.5px;line-height:1.75;">'+invLine(est)+'</div>';
+
+    h+='<div class="row between" style="padding:4px 0 10px;"><div><div style="font-size:14.5px;font-weight:750;">实际还剩几盒</div>'+
+       '<div class="k" style="margin-top:1px;">不对就改，这轮少做这么多</div></div>'+
+       '<div class="stepper"><button data-inv="box" data-d="-1">−</button><div class="val" id="invBox">'+(cur.box||0)+'</div><button data-inv="box" data-d="1">+</button></div></div>';
+
+    h+='<div class="k" style="margin:12px 0 6px;font-weight:750;">这轮有没有新买的食材？</div>';
+    h+='<div class="seg">'+[['肉','新买了肉'],['菜','买了菜'],['蛋','买了蛋'],['主食','买了米面']].map(function(x){
+      return '<button class="sb'+(cur.added.indexOf(x[0])>=0?' on':'')+'" data-add="'+x[0]+'" style="font-size:12.5px;padding:8px 12px;">'+x[1]+'</button>';
+    }).join('')+'</div>';
+    h+='<div class="note">新买的会算进下轮采购量，不用另外记。朋友送的一大堆也可以在这里勾。</div>';
+
+    h+='<div class="k" style="margin:14px 0 6px;font-weight:750;">耐存食材还剩多少</div>';
+    ITEMS.forEach(function(it){
+      var v=(cur.items&&cur.items[it.k])||0;
+      h+='<div class="row between" style="padding:9px 0;border-bottom:1px solid var(--line2);">'+
+         '<span style="font-size:12.5px;flex:1;">'+it.n+'</span><div class="seg">'+
+         [['0','吃完'],['1','剩少'],['2','剩一半'],['3','剩很多']].map(function(o){
+           return '<button class="sb'+(parseInt(o[0],10)===v?' on':'')+'" data-inv="'+it.k+'-'+o[0]+'" style="font-size:11.5px;padding:6px 9px;">'+o[1]+'</button>';
+         }).join('')+'</div></div>';
+    });
+    h+='<div class="note">绿叶菜、番茄这类两星期后必坏，不列——问了也扣不了。</div>';
+
+    h+='<div class="k" style="margin-top:16px;font-weight:750;">想做的菜（选填）</div>';
+    h+='<textarea id="invWant" placeholder="例：想吃番茄牛腩、清蒸鱼换个做法">'+(S.invWant||'')+'</textarea>';
+    h+='<div class="note">写了的会排在下一轮菜单里，不用自己记。</div>';
+
+    h+='<div class="k" style="margin-top:13px;font-weight:750;">已有食材（选填）</div>';
+    h+='<textarea id="invHave" placeholder="例：半颗南瓜、两斤米、冰箱还有一袋虾">'+(S.invHave||'')+'</textarea>';
+    h+='<div class="note">买菜时对着这条看，别买重。</div>';
+
+    h+='<button class="btn primary wide" data-saveinv style="margin-top:14px;">确认，算进下轮</button>';
+    $('sheetInner').innerHTML=h; $('sheet').classList.add('on');
+  }
+  $('sheet').addEventListener('click',function(e){
+    var sb1=e.target.closest('[data-shadd]');
+    if(sb1){
+      var c0=S.ckAdd[shKey]||{add:0,items:[]};
+      c0.add=parseFloat(sb1.getAttribute('data-shadd'))||0;
+      S.ckAdd[shKey]=c0; renderShort(); return;
+    }
+    var sb2=e.target.closest('[data-shitem]');
+    if(sb2){
+      var c1=S.ckAdd[shKey]||{add:0,items:[]};
+      c1.items=(c1.items||[]).slice();
+      var vv=sb2.getAttribute('data-shitem'), ix1=c1.items.indexOf(vv);
+      if(ix1>=0) c1.items.splice(ix1,1); else c1.items.push(vv);
+      S.ckAdd[shKey]=c1; renderShort(); return;
+    }
+    if(e.target.closest('[data-shsave]')){
+      $('sheet').classList.remove('on');
+      renderToday(); save(); return;
+    }
+    var b=e.target.closest('[data-inv]');
+    if(b){
+      var cur=S.inv||{box:0,items:{},added:[]};
+      if(!cur.added) cur.added=[];
+      var q=b.getAttribute('data-inv');
+      if(q==='box'){
+        var dv=parseInt(b.getAttribute('data-d'),10);
+        cur.box=Math.max(0,Math.min(60,(cur.box||0)+dv));
+      }else{
+        var pr=q.split('-');
+        cur.items=cur.items||{};
+        cur.items[pr[0]]=parseInt(pr[1],10);
+      }
+      S.inv=cur; openInv(); return;
+    }
+    var ad=e.target.closest('[data-add]');
+    if(ad){
+      var c0=S.inv||{box:0,items:{},added:[]};
+      c0.added=c0.added||[];
+      var key=ad.getAttribute('data-add'), ix=c0.added.indexOf(key);
+      if(ix>=0) c0.added.splice(ix,1); else c0.added.push(key);
+      S.inv=c0; openInv(); return;
+    }
+    if(e.target.closest('[data-saveinv]')){
+      var c=S.inv||{box:0,items:{},added:[]};
+      c.done=true;
+      var names=[];
+      ITEMS.forEach(function(it){
+        var v=(c.items&&c.items[it.k])||0;
+        if(v>0) names.push(it.n);
+      });
+      c.names=names;
+      S.inv=c;
+      $('sheet').classList.remove('on');
+      renderCook(); save(); return;
+    }
+  });
+
+  /* cook mode */
+  var cm=false;
+  $('cookMode').addEventListener('click',function(){
+    cm=!cm; document.body.classList.toggle('cook',cm);
+    this.textContent=cm?'退出':'跟做模式';
+    this.classList.toggle('primary',cm);
+  });
+
+  /* ---------- 餐照：1:1 / ≤200KB / 只存本机 ---------- */
+  var IDB=null, PKEYS={}, PURL={}, PWAIT={}, camKey=null, vk=null;
+  var MEALN=['b','l','d'], MEALL={b:'早餐',l:'午餐',d:'晚餐'};
+
+  function idbOpen(){
+    return new Promise(function(res,rej){
+      if(IDB) return res(IDB);
+      if(!window.indexedDB) return rej(new Error('浏览器不支持本地存储'));
+      var r=indexedDB.open('dongmen_photos_v1',1);
+      r.onupgradeneeded=function(){
+        if(!r.result.objectStoreNames.contains('p')) r.result.createObjectStore('p');
+      };
+      r.onsuccess=function(){ IDB=r.result; res(IDB); };
+      r.onerror=function(){ rej(r.error||new Error('存储打不开')); };
+    });
+  }
+  function idbPut(k,b){ return idbOpen().then(function(d){ return new Promise(function(res,rej){
+    var t=d.transaction('p','readwrite'); t.objectStore('p').put(b,k);
+    t.oncomplete=function(){res();}; t.onerror=function(){rej(t.error);};
+  });});}
+  function idbGet(k){ return idbOpen().then(function(d){ return new Promise(function(res,rej){
+    var t=d.transaction('p','readonly'), q=t.objectStore('p').get(k);
+    q.onsuccess=function(){res(q.result||null);}; q.onerror=function(){rej(q.error);};
+  });});}
+  function idbDel(k){ return idbOpen().then(function(d){ return new Promise(function(res,rej){
+    var t=d.transaction('p','readwrite'); t.objectStore('p').delete(k);
+    t.oncomplete=function(){res();}; t.onerror=function(){rej(t.error);};
+  });});}
+  function idbKeys(){ return idbOpen().then(function(d){ return new Promise(function(res,rej){
+    var t=d.transaction('p','readonly'), q=t.objectStore('p').getAllKeys();
+    q.onsuccess=function(){res(q.result||[]);}; q.onerror=function(){rej(q.error);};
+  });});}
+  function photoUrl(k){
+    if(PURL[k]) return Promise.resolve(PURL[k]);
+    if(PWAIT[k]) return PWAIT[k];
+    PWAIT[k]=idbGet(k).then(function(b){
+      if(!b) return null;
+      var u=URL.createObjectURL(b); PURL[k]=u; return u;
+    });
+    return PWAIT[k];
+  }
+  function loadImg(file){
+    return new Promise(function(res,rej){
+      var u=URL.createObjectURL(file), im=new Image();
+      im.onload=function(){ res(im); };
+      im.onerror=function(){ URL.revokeObjectURL(u); rej(new Error('这张读不出来')); };
+      im.src=u;
+    });
+  }
+  /* 居中裁 1:1，画到方形画布，逐步压到 200KB 以内 */
+  function sqBlob(im,cap){
+    cap=cap||200*1024;
+    var side=Math.min(im.width,im.height);
+    var sx=(im.width-side)/2, sy=(im.height-side)/2;
+    var px=640, q=0.78, data='';
+    for(var i=0;i<10;i++){
+      var cv=document.createElement('canvas'); cv.width=cv.height=px;
+      var ctx=cv.getContext('2d');
+      ctx.fillStyle='#fff'; ctx.fillRect(0,0,px,px);
+      ctx.drawImage(im,sx,sy,side,side,0,0,px,px);
+      data=cv.toDataURL('image/jpeg',q);
+      if(data.length*0.75<=cap) break;
+      q=Math.max(0.4,q-0.07);
+      if(i%2===1) px=Math.max(320,Math.round(px*0.85));
+    }
+    var arr=data.split(','), mime=arr[0].match(/:(.*?);/)[1];
+    var bin=atob(arr[1]), n=bin.length, u8=new Uint8Array(n);
+    for(var j=0;j<n;j++) u8[j]=bin.charCodeAt(j);
+    return {blob:new Blob([u8],{type:mime}), kb:Math.round(u8.length/1024)};
+  }
+  function fmtMD(ds){ var p=ds.split('-'); return (+p[1])+' 月 '+(+p[2])+' 日'; }
+  function toast(msg){
+    var t=document.getElementById('toastEl');
+    if(!t){
+      t=document.createElement('div'); t.id='toastEl';
+      t.style.cssText='position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);'+
+        'background:rgba(20,22,26,.92);color:#fff;font-size:12.5px;font-weight:700;padding:9px 16px;'+
+        'border-radius:11px;z-index:300;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;';
+      document.body.appendChild(t);
+    }
+    t.textContent=msg; t.style.opacity='1';
+    clearTimeout(t._h); t._h=setTimeout(function(){ t.style.opacity='0'; },1800);
+  }
+  function renderPhotos(){
+    var ds=dstr(selDate), h='';
+    MEALN.forEach(function(m){
+      var k=ds+'-'+m, has=!!PKEYS[k];
+      h+='<div class="pg'+(has?' on':'')+'" data-pg="'+k+'">'+
+         (has?'':'<span class="csym">＋</span><span class="ctip">拍'+MEALL[m]+'</span>')+
+         '<span class="tg">'+MEALL[m]+'</span></div>';
+    });
+    $('ps').innerHTML=h;
+    MEALN.forEach(function(m){
+      var k=ds+'-'+m;
+      if(!PKEYS[k]) return;
+      photoUrl(k).then(function(u){
+        if(!u) return;
+        var el=document.querySelector('#ps [data-pg="'+k+'"]');
+        if(el&&!el.querySelector('img')){
+          var im=document.createElement('img'); im.src=u; el.insertBefore(im,el.firstChild);
+        }
+      });
+    });
+  }
+  function renderAlbum(){
+    var keys=Object.keys(PKEYS).sort().reverse();
+    var days={};
+    keys.forEach(function(k){ var d=k.slice(0,10); (days[d]=days[d]||[]).push(k); });
+    var dayN=Object.keys(days).length;
+    $('albStats').innerHTML=
+      '<div class="stat"><div class="k">照片</div><div class="v">'+keys.length+'<span style="font-size:11px;"> 张</span></div></div>'+
+      '<div class="stat"><div class="k">记录天数</div><div class="v">'+dayN+'<span style="font-size:11px;"> 天</span></div></div>'+
+      '<div class="stat"><div class="k">平均每天</div><div class="v">'+(dayN?(keys.length/dayN).toFixed(1):'0')+'</div></div>';
+
+    if(!keys.length){
+      $('albBody').innerHTML='<div class="card" style="text-align:center;padding:32px 18px;">'+
+        '<div style="font-size:28px;line-height:1;margin-bottom:10px;color:var(--ink4);">▣</div>'+
+        '<div style="font-size:14.5px;font-weight:750;">还没有照片</div>'+
+        '<div class="note" style="margin-top:7px;line-height:1.7;">吃完那盒，在「今天」页顺手拍一张。两周之后翻着看，比任何打卡数字都实在。</div></div>';
+      return;
+    }
+    var h='';
+    Object.keys(days).sort().reverse().forEach(function(d){
+      var list=days[d];
+      h+='<div class="sec" style="margin:16px 3px 7px;">'+fmtMD(d)+
+         ' <span style="font-weight:400;color:var(--ink4);font-size:11px;">'+list.length+' 张</span></div><div class="alb">';
+      ['b','l','d'].forEach(function(m){
+        var k=d+'-'+m;
+        if(!PKEYS[k]) return;
+        h+='<div class="it" data-pg="'+k+'"><img src="" alt=""><span class="lb">'+MEALL[m]+'</span></div>';
+      });
+      h+='</div>';
+    });
+    $('albBody').innerHTML=h;
+    keys.forEach(function(k){
+      photoUrl(k).then(function(u){
+        if(!u) return;
+        var el=document.querySelector('#albBody [data-pg="'+k+'"] img');
+        if(el) el.src=u;
+      });
+    });
+  }
+  function capOf(k){
+    var ds=k.slice(0,10), m=k.slice(11), nm='';
+    var day=dayOfDate(new Date(ds+'T00:00:00'));
+    if(day.n>=1&&day.n<=14){
+      var it=SCHED.filter(function(x){ return x.d===day.n&&((m==='l'&&x.m===0)||(m==='d'&&x.m===1)); })[0];
+      if(it) nm=dishName(it.k);
+    }
+    return fmtMD(ds)+' · '+MEALL[m]+(nm?'　'+nm:'');
+  }
+  function openVwr(k){
+    vk=k;
+    photoUrl(k).then(function(u){
+      if(!u){ toast('图找不到了'); return; }
+      $('vwrImg').src=u;
+      $('vwrCap').textContent=capOf(k);
+      $('vwr').classList.add('on');
+    });
+  }
+  function pickPhoto(k){
+    camKey=k; $('photoInput').value=''; $('photoInput').click();
+  }
+  $('photoInput').addEventListener('change',function(){
+    var f=this.files&&this.files[0];
+    if(!f||!camKey) return;
+    var k=camKey;
+    toast('正在压图…');
+    loadImg(f).then(function(im){
+      var r=sqBlob(im);
+      return idbPut(k,r.blob).then(function(){
+        PKEYS[k]=1; delete PURL[k]; delete PWAIT[k];
+        return r.kb;
+      });
+    }).then(function(kb){
+      renderPhotos();
+      if(curTab==='album') renderAlbum();
+      toast('已存 '+kb+'KB');
+    }).catch(function(err){
+      toast('没存上：'+((err&&err.message)||'再试一次'));
+    });
+  });
+  $('vwrX').addEventListener('click',function(){ $('vwr').classList.remove('on'); });
+  $('vwr').addEventListener('click',function(e){ if(e.target===$('vwr')) $('vwr').classList.remove('on'); });
+  $('vwrDel').addEventListener('click',function(){
+    if(!vk) return;
+    if(!confirm('删掉这张？删了就找不回来。')) return;
+    idbDel(vk).then(function(){
+      delete PKEYS[vk]; delete PURL[vk]; delete PWAIT[vk];
+      $('vwr').classList.remove('on');
+      renderPhotos(); renderAlbum();
+      toast('已删');
+    });
+  });
+
+  /* ---------- 备份 / 换机 ---------- */
+  function blobToB64(b){
+    return new Promise(function(res,rej){
+      var r=new FileReader();
+      r.onload=function(){ var s=String(r.result||''); res(s.slice(s.indexOf(',')+1)); };
+      r.onerror=rej; r.readAsDataURL(b);
+    });
+  }
+  function b64ToBlob(s){
+    var bin=atob(s), n=bin.length, u8=new Uint8Array(n);
+    for(var i=0;i<n;i++) u8[i]=bin.charCodeAt(i);
+    return new Blob([u8],{type:'image/jpeg'});
+  }
+  function doExport(withPhoto){
+    var btn=withPhoto?$('expAll'):$('expSlim');
+    var label=btn.textContent;
+    var pack={app:'dongmen',v:2,at:new Date().toISOString(),state:S,photos:{}};
+    function finish(){
+      var txt=JSON.stringify(pack);
+      var blob=new Blob([txt],{type:'application/json'});
+      var u=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=u; a.download='冻门备份_'+dstr(new Date())+'.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },1500);
+      btn.disabled=false; btn.textContent=label;
+      toast('已导出 '+(txt.length/1024>1024?R(txt.length/1048576,1)+'MB':Math.round(txt.length/1024)+'KB'));
+    }
+    if(!withPhoto){ finish(); return; }
+    btn.disabled=true; btn.textContent='打包照片…';
+    idbKeys().then(function(ks){
+      return ks.reduce(function(pr,k){
+        return pr.then(function(){
+          return idbGet(k).then(function(b){
+            if(!b) return;
+            return blobToB64(b).then(function(s){ pack.photos[k]=s; });
+          });
+        });
+      },Promise.resolve());
+    }).then(finish).catch(function(err){
+      btn.disabled=false; btn.textContent=label;
+      toast('导出失败：'+((err&&err.message)||''));
+    });
+  }
+  function doImportFile(f){
+    var r=new FileReader();
+    r.onload=function(){
+      var o=null;
+      try{ o=JSON.parse(r.result); }catch(e){ toast('文件不是有效的备份'); return; }
+      var st=o&&(o.state||(o.people?o:null));
+      if(!st||!st.people){ toast('这不是冻门的备份文件'); return; }
+      var ph=(o&&o.photos)||{};
+      var nk=Object.keys(ph).length;
+      if(!confirm('导入会覆盖当前全部数据'+(nk?'，并写入 '+nk+' 张照片':'')+'。确定吗？')) return;
+      S=st;
+      if(!S.people.length) S.people=[mkPerson('我','f',30,165,55,0,['cut','gain'],['none'])];
+      S.home=S.home||{}; S.ck=S.ck||{}; S.done=S.done||{};
+      if(S.inv===undefined) S.inv=null;
+      if(!S.menu||S.menu.length!==11) S.menu=[0,0,0,0,0,0,0,0,0,0,0];
+      var DEF={tone:'B',cap:3.5,segs:3,frzL:175,frzN:6,cold:2,prep:5};
+      Object.keys(DEF).forEach(function(kk){ if(S[kk]==null) S[kk]=DEF[kk]; });
+      S._homeV=0; migrateHome();
+      Object.keys(PURL).forEach(function(kk){ try{ URL.revokeObjectURL(PURL[kk]); }catch(e){} });
+      PURL={}; PWAIT={}; PKEYS={};
+      var chain=Promise.resolve();
+      Object.keys(ph).forEach(function(kk){
+        chain=chain.then(function(){
+          return idbPut(kk,b64ToBlob(ph[kk])).then(function(){ PKEYS[kk]=1; });
+        });
+      });
+      chain.then(function(){
+        save(); renderAll(); go('today');
+        toast('导入完成'+(nk?'　'+nk+' 张照片':''));
+      }).catch(function(err){
+        save(); renderAll();
+        toast('照片写入失败：'+((err&&err.message)||''));
+      });
+    };
+    r.onerror=function(){ toast('文件读不出来'); };
+    r.readAsText(f);
+  }
+  $('expAll').addEventListener('click',function(){ doExport(true); });
+  $('expSlim').addEventListener('click',function(){ doExport(false); });
+  $('impBtn').addEventListener('click',function(){ $('impFile').value=''; $('impFile').click(); });
+  $('impFile').addEventListener('change',function(){
+    if(this.files&&this.files[0]) doImportFile(this.files[0]);
+  });
+
+  renderAll(); go('today');
+  idbKeys().then(function(ks){
+    ks.forEach(function(k){ PKEYS[k]=1; });
+    renderPhotos();
+    if(curTab==='album') renderAlbum();
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
